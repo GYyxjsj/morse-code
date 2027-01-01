@@ -1,0 +1,3859 @@
+<!DOCTYPE html>
+<!--
+  MORSE CODE · CW 收发信台
+  Copyright (c) 2027 GYyxjsj
+  Licensed under the MIT License. See LICENSE.
+-->
+<html lang="zh-CN" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="license" content="MIT License · Copyright (c) 2027 GYyxjsj">
+<title>MORSE CODE · CW 收发信台</title>
+<style>
+  /* ============ 主题变量：夜间（默认） ============ */
+  :root{
+    --page-bg: radial-gradient(90% 70% at 50% 0%, #181b20 0%, #0b0c0f 55%, #050506 100%);
+    --ink:#eceef0; --dim:#8b939c;
+
+    --board-bg: radial-gradient(130% 120% at 25% 0%, #23272d 0%, #14171b 42%, #0a0b0e 100%);
+    --board-edge:#2b3037; --board-shadow: 0 24px 60px rgba(0,0,0,.55);
+
+    --wire:#3a4048; --amber:#ff9a3f; --green:#3dff70; --red:#ff5d5d; --yellow:#ffd94a;
+    --lamp-edge:rgba(255,250,220,.55); --lamp-bulb:#ffd94a; --lamp-bulb-on:#fff6b8; --lamp-core:rgba(255,246,190,.55);
+
+    --node-fill:#20252c; --node-core:#3a403d; --node-stroke:#9aa2aa; --node-label:#d9dde1;
+    --node-path-fill:#3a1c05; --node-path-core:#ff8f2e; --node-path-text:#ffb166;
+    --node-cur-fill:#1e9e4f; --node-cur-core:#5dff8a; --node-cur-stroke:#9dffbf; --node-cur-text:#b9ffcb;
+    --node-err-fill:#3a0d0d; --node-err-core:#d43b3b; --node-err-text:#ff9b9b;
+
+    --chip-bg:#1a1d22; --chip-edge:#363b43; --chip-text:#aeb4bb; --chip-hover:#565d66; --track:#343a42; --thumb-ring:#12151a;
+
+    --label:#7f8790; --panel-bg: linear-gradient(180deg,#12151a,#0c0e11); --panel-edge:#262b32; --panel-hi: rgba(255,255,255,.04);
+    --ghost:#3c424a; --preview:#9aa2ab;
+    --meter-bg:#1a1e24; --meter-fill:#8d97a2; --meter-mark:#58606a; --note:#78808a; --note-hi:#c9ced3;
+    --err:#ff7070;
+
+    --out-text:#f2f4f6; --out-glow: 0 0 14px rgba(255,255,255,.12); --placeholder:#4a5159;
+    --btn-edge:#2e343c; --btn-text:#98a0a8; --btn-hover:#4b535c;
+
+    --key-bg: linear-gradient(180deg,#272c33,#171a1f); --key-edge:#353c45;
+    --key-shadow: 0 4px 0 #08090b, 0 9px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09);
+    --key-down-shadow: 0 1px 0 #08090b, 0 3px 10px rgba(0,0,0,.55), inset 0 2px 8px rgba(0,0,0,.5);
+    --key-edge-down:#6a4a25; --key-main:#e6e9ec; --key-sub:#868e97; --key-main-down:#ff9a3f;
+    --tips:#858d96; --tips-hi:#e8eaed;
+
+    --tape-bg:#0a0c0f; --tape-edge:#222730; --tape-inset: inset 0 1px 3px rgba(0,0,0,.45);
+    --tape-lane: rgba(255,255,255,.04); --tape-tick: rgba(255,255,255,.05); --blue:#4da3ff;
+    --tape-empty:#4d545c; --pad-short:#ffd94a; --pad-long: rgba(255,231,163,.5);
+    --mark:#ff9a3f; --mark-glow: 0 0 10px rgba(255,154,63,.35);
+    --dash-glow: 0 0 11px rgba(61,255,112,.5);
+    --screw: radial-gradient(circle at 35% 30%, #d8b077, #8a5d2c 55%, #3f2810);
+  }
+
+  /* ============ 主题变量：日间 ============ */
+  :root[data-theme="day"]{
+    --page-bg: radial-gradient(90% 70% at 50% 0%, #f8f6f0 0%, #e7e4db 55%, #d4d1c6 100%);
+    --ink:#23272d; --dim:#6d747d;
+
+    --board-bg: radial-gradient(130% 120% at 25% 0%, #fdfcf8 0%, #f2f0e9 45%, #e6e3d9 100%);
+    --board-edge:#cfc9bb; --board-shadow: 0 22px 50px rgba(70,60,40,.2);
+
+    --wire:#b8b2a3; --amber:#d9721c; --green:#0fa659; --red:#d24a3f; --yellow:#e8ae00;
+    --lamp-edge:rgba(120,88,0,.35); --lamp-bulb:#e8ae00; --lamp-bulb-on:#ffcf33; --lamp-core:rgba(255,255,255,.5);
+
+    --node-fill:#fbfaf5; --node-core:#e9e5da; --node-stroke:#8d949c; --node-label:#2b3036;
+    --node-path-fill:#ffedd6; --node-path-core:#f5a94e; --node-path-text:#9c4d0e;
+    --node-cur-fill:#a9efc4; --node-cur-core:#2bd07a; --node-cur-stroke:#0fa659; --node-cur-text:#077a39;
+    --node-err-fill:#fbe4e1; --node-err-core:#e07065; --node-err-text:#a52a1f;
+
+    --chip-bg:#f7f4ed; --chip-edge:#cfc9bb; --chip-text:#5b626b; --chip-hover:#9f9787; --track:#d3ccbd; --thumb-ring:#ffffff;
+
+    --label:#767d85; --panel-bg: linear-gradient(180deg,#fffdf9,#f6f3ec); --panel-edge:#ddd7c9; --panel-hi: rgba(255,255,255,.8);
+    --ghost:#b5ae9f; --preview:#8b9097;
+    --meter-bg:#e7e2d7; --meter-fill:#b0a996; --meter-mark:#938c7b; --note:#6f767c; --note-hi:#3a3f45;
+    --err:#c0392b;
+
+    --out-text:#252a30; --out-glow: none; --placeholder:#a19c8f;
+    --btn-edge:#d4cec0; --btn-text:#6a7178; --btn-hover:#a8a08f;
+
+    --key-bg: linear-gradient(180deg,#ffffff,#ebe7dc); --key-edge:#cfc8b8;
+    --key-shadow: 0 4px 0 #b3ac9b, 0 9px 18px rgba(80,70,50,.2), inset 0 1px 0 rgba(255,255,255,.9);
+    --key-down-shadow: 0 1px 0 #b3ac9b, 0 3px 8px rgba(80,70,50,.22), inset 0 2px 6px rgba(0,0,0,.12);
+    --key-edge-down:#d9721c; --key-main:#2c3137; --key-sub:#7e858d; --key-main-down:#c15f10;
+    --tips:#6c737b; --tips-hi:#23272d;
+
+    --tape-bg:#f4f0e5; --tape-edge:#ddd6c6; --tape-inset: inset 0 1px 2px rgba(120,110,90,.14);
+    --tape-lane: rgba(120,95,40,.055); --tape-tick: rgba(70,55,25,.07); --blue:#1677ff;
+    --tape-empty:#a8a294; --pad-short:#e0a800; --pad-long: rgba(214,166,40,.4);
+    --mark:#d9721c; --mark-glow: 0 2px 4px rgba(180,90,20,.25);
+    --dash-glow: 0 2px 4px rgba(15,166,89,.3);
+    --screw: radial-gradient(circle at 35% 30%, #e0bd88, #9a6c36 55%, #4a3115);
+  }
+
+  /* ============ 基础 ============ */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; padding:10px 14px; height:100vh; height:100dvh; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    background:var(--page-bg); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px}
+
+  /* ============ 电码板 ============ */
+  .board{
+    position:relative; width:100%; flex:1 1 auto; min-height:0;
+    display:flex; flex-direction:column;
+    background:var(--board-bg);
+    border-radius:26px; padding:clamp(8px,1.4vh,16px) clamp(12px,1.6vw,24px);
+    box-shadow: inset 0 1px 0 var(--panel-hi), 0 0 0 1px var(--board-edge), var(--board-shadow);
+  }
+  .board::before{
+    content:""; position:absolute; inset:11px; border-radius:22px;
+    border:1px solid var(--panel-hi); pointer-events:none; opacity:.6;
+  }
+  .screw{
+    position:absolute; width:34px; height:34px; border-radius:50%; z-index:3;
+    background:var(--screw);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.4), inset 0 -2px 4px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.45);
+  }
+  .screw::after{
+    content:""; position:absolute; left:6px; right:6px; top:50%; height:2px; margin-top:-1px;
+    background:rgba(30,18,6,.72); border-radius:2px; transform:rotate(-32deg);
+  }
+  .screw-tr{top:16px; right:18px}
+
+  header.top{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-right:42px}
+  h1{
+    margin:0; font-size:clamp(19px,2.5vw,27px); font-weight:300; letter-spacing:.4em;
+    color:var(--ink); white-space:nowrap; text-shadow:var(--out-glow);
+  }
+  .ctrl{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .chip{
+    background:var(--chip-bg); border:1px solid var(--chip-edge); color:var(--chip-text);
+    padding:6px 13px; border-radius:999px; font-size:12px; letter-spacing:.07em;
+    cursor:pointer; transition:.15s; white-space:nowrap; font-family:inherit;
+  }
+  .chip:hover{border-color:var(--chip-hover); color:var(--ink)}
+  .chip.off{opacity:.55}
+  /* 隐藏控件：按项独立隐藏（左图 / 右栏解码 / 记录带），可任意组合 */
+  .board.hide-tape .tape-wrap{display:none}
+  .board.hide-diagram .left-col{display:none}
+  .board.hide-panels .dash{display:none}
+  /* 右栏隐藏：左图占满整行，发报按钮条放到下面（横跨整宽） */
+  .board.hide-panels .stage{display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-top:4px}
+  .board.hide-panels .left-col{flex:1 1 auto; min-height:0}
+  .board.hide-panels .side{flex:0 0 auto; width:100%; align-items:stretch; justify-content:flex-end; overflow:visible}
+  .board.hide-panels .keyrow{width:100%}
+  /* 左图隐藏：输入 / 已解码 / 按钮全部铺满整宽，不再缩成窄列 */
+  .board.hide-diagram .stage{display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; margin-top:4px}
+  .board.hide-diagram .side{flex:1 1 auto; width:100%; max-width:none; margin:0; align-items:stretch; padding:0; justify-content:flex-start}
+  .board.hide-diagram .side > *{width:100%; max-width:none}
+  .board.hide-diagram .keyrow{width:100%}
+  .board.hide-diagram.hide-panels .side{justify-content:center; gap:16px}
+  .board.hide-diagram.hide-panels .keycap{padding:22px 26px 20px}
+  .board.hide-diagram.hide-panels .tips{text-align:center}
+  /* 发送 / 接收（听抄）模式切换 */
+  .txrx-seg{display:flex; gap:3px; padding:3px; border-radius:999px; background:var(--chip-bg); border:1px solid var(--chip-edge)}
+  .txrx-btn{
+    background:transparent; border:0; color:var(--chip-text); font-family:inherit; font-size:11.5px;
+    letter-spacing:.08em; padding:4px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:.15s;
+  }
+  .txrx-btn:hover{color:var(--ink)}
+  .txrx-btn.on{background:var(--amber); color:#20140a; font-weight:600}
+  .txrx-btn[data-txrx="recv"].on{background:var(--green); color:#05240e}
+  .hide-panel{width:252px}
+  .hide-panel .audio-lbl{flex:0 0 42px}
+  .hide-state{display:flex; flex:1; gap:4px}
+  .hide-state .mini{flex:1; padding:4px 0; text-align:center}
+  .tape-panel{width:262px}
+  /* 电报声音设置弹层 */
+  .pop-wrap{position:relative}
+  .audio-panel{
+    position:absolute; right:0; top:calc(100% + 8px); z-index:40; width:252px;
+    background:var(--panel-bg); border:1px solid var(--panel-edge); border-radius:14px;
+    padding:11px 13px; display:flex; flex-direction:column; gap:9px;
+    box-shadow:0 16px 38px rgba(0,0,0,.45), inset 0 1px 0 var(--panel-hi);
+  }
+  .audio-panel[hidden]{display:none}
+  .audio-row{display:flex; align-items:center; gap:8px; font-size:11px; color:var(--dim); letter-spacing:.06em}
+  .audio-lbl{flex:0 0 28px; color:var(--label)}
+  .audio-row input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:4px; border-radius:4px;
+    background:var(--track); outline:none; cursor:pointer; margin:0;
+  }
+  .audio-row input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+    background:var(--amber); border:2px solid var(--thumb-ring); box-shadow:0 0 8px rgba(255,154,63,.45); cursor:pointer;
+  }
+  .audio-row input[type=range]::-moz-range-thumb{
+    width:12px; height:12px; border-radius:50%; background:var(--amber); border:2px solid var(--thumb-ring); cursor:pointer;
+  }
+  .audio-row b{flex:0 0 46px; text-align:right; color:var(--ink); font-family:"Consolas",ui-monospace,monospace; font-size:11px; font-weight:600}
+  /* 带设置：数值步进器（不设上限，可直接输入） */
+  .stepper{
+    flex:1; min-width:0; display:flex; align-items:center; gap:3px;
+    background:var(--chip-bg); border:1px solid var(--chip-edge); border-radius:8px; padding:2px 3px;
+    transition:border-color .12s;
+  }
+  .stepper:focus-within{border-color:var(--amber)}
+  .step-btn{
+    flex:0 0 auto; width:22px; height:22px; border-radius:6px; border:1px solid transparent;
+    background:transparent; color:var(--ink); font:600 15px/1 "Segoe UI",Arial,sans-serif;
+    cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; transition:.12s;
+  }
+  .step-btn:hover{border-color:var(--chip-hover); background:var(--panel-bg)}
+  .num-input{
+    flex:1; min-width:0; width:100%; background:transparent; border:0; outline:none; padding:2px 0;
+    color:var(--ink); font:600 12px "Consolas",ui-monospace,monospace; text-align:center;
+  }
+  .num-input::-webkit-outer-spin-button, .num-input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .num-input[type=number]{-moz-appearance:textfield; appearance:textfield}
+  .num-unit{flex:0 0 auto; font-size:10px; color:var(--dim); padding-right:3px; letter-spacing:.02em}
+  .tape-reset-row{justify-content:flex-start}
+  .tape-reset-row .mini{padding:5px 12px}
+  .mini{
+    background:var(--chip-bg); border:1px solid var(--chip-edge); color:var(--chip-text);
+    border-radius:7px; font-size:10.5px; padding:4px 9px; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mini:hover{border-color:var(--chip-hover); color:var(--ink)}
+  .mini.on{border-color:var(--amber); color:var(--amber)}
+  .wave-seg{display:flex; flex:1; gap:4px}
+  .wave-seg .mini{flex:1; padding:4px 0; text-align:center}
+  .speed{
+    display:flex; align-items:center; gap:8px;
+    background:var(--chip-bg); border:1px solid var(--chip-edge); border-radius:999px;
+    padding:4px 13px; font-size:11px; color:var(--dim); letter-spacing:.06em;
+  }
+  .speed b{color:var(--ink); font-weight:600; min-width:48px; text-align:right; font-family:"Consolas",ui-monospace,monospace; font-size:11.5px}
+  .speed input[type=range]{
+    -webkit-appearance:none; appearance:none; width:104px; height:4px; border-radius:4px;
+    background:var(--track); outline:none; cursor:pointer; margin:0;
+  }
+  .speed input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+    background:var(--amber); border:2px solid var(--thumb-ring);
+    box-shadow:0 0 8px rgba(255,154,63,.45); cursor:pointer;
+  }
+  .speed input[type=range]::-moz-range-thumb{
+    width:12px; height:12px; border-radius:50%; background:var(--amber);
+    border:2px solid var(--thumb-ring); box-shadow:0 0 8px rgba(255,154,63,.45); cursor:pointer;
+  }
+
+  /* 点划记录带 */
+  .tape-wrap{flex:0 0 auto; margin-top:4px}
+  .tape-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    padding:0 2px 5px; font-size:11px; letter-spacing:.16em; color:var(--label);
+  }
+  .tape-head .en{opacity:.55; margin-left:6px; font-size:10px; letter-spacing:.24em}
+  #tapeMeta{font-family:"Consolas",ui-monospace,monospace; font-size:10.5px; letter-spacing:.02em; opacity:.7; color:var(--dim)}
+  .tape-note{font-size:10.5px; color:var(--dim); line-height:1.55; letter-spacing:.02em; border-top:1px solid var(--panel-edge); padding-top:7px; margin-top:1px}
+  /* 记录带：一条持续向左滚动的时间带（上下双轨，真实时长）
+     绿色=实际按住的长度；黄色=不足标准长度的补足；淡黄=超过标准长度的部分
+     蓝竖线=固定的“当前时间”；红线=下一字母理想起点（出现在蓝线右侧的将来区，随带子滚过来） */
+  .tape-scroll{max-height:min(46vh,440px); overflow-y:auto; overflow-x:hidden; border-radius:12px; scrollbar-width:thin; scrollbar-color:var(--btn-edge) transparent}
+  .tape{
+    position:relative; height:86px; overflow:hidden;
+    background-color:var(--tape-bg);
+    border:1px solid var(--tape-edge); border-radius:12px;
+    box-shadow:var(--tape-inset);
+  }
+  .tape-grid{
+    position:absolute; inset:0; pointer-events:none; z-index:1;
+    background-image:repeating-linear-gradient(90deg, var(--tape-tick) 0, var(--tape-tick) 1px, transparent 1px, transparent var(--gridcell, 22px));
+  }
+  #tapeRows{position:absolute; inset:0; z-index:2}
+  .trow{
+    position:absolute; left:0; right:0; height:86px; overflow:hidden;
+    background-image:linear-gradient(var(--tape-lane),var(--tape-lane)), linear-gradient(var(--tape-lane),var(--tape-lane));
+    background-size:100% var(--mh,26px), 100% var(--mh,26px);
+    background-position:0 var(--dot-top,6px), 0 var(--dash-top,38px); background-repeat:no-repeat;
+  }
+  .trow .tclip{position:absolute; inset:0; overflow:hidden}
+  .trow.old .tclip{right:var(--reserve,64px)}       /* 旧行不带“将来区”，保证过行衔接不重影 */
+  .trow .ttrack{position:absolute; left:0; top:0; height:100%; width:0; will-change:transform}
+  .playhead{
+    position:absolute; top:var(--ph-top,6px); bottom:var(--ph-top,6px); right:var(--reserve,120px); width:2px; border-radius:2px; z-index:4;
+    background:var(--blue); box-shadow:0 0 9px rgba(77,163,255,.85), 0 0 2px rgba(120,190,255,.95);
+    pointer-events:none;
+  }
+  .playhead::before{
+    content:""; position:absolute; left:-3px; top:-3px; width:8px; height:8px; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 9px rgba(77,163,255,.9);
+  }
+  .tape .tl{position:absolute; height:var(--mh,26px); overflow:hidden; display:flex; flex-direction:row; flex-wrap:nowrap; gap:0; align-items:stretch}
+  .tl .seg{flex:0 0 auto; height:100%}
+  .tl .seg.g{background:var(--green); box-shadow:var(--dash-glow)}
+  .tl .seg.pad.short{background:var(--pad-short); box-shadow:0 0 10px rgba(255,217,74,.6), inset 0 0 0 1px rgba(255,255,255,.28)}
+  .tl .seg.pad.long{background:var(--pad-long); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .tape .tl.dot{top:var(--dot-top,6px); border-radius:calc(var(--mh,26px) * .27)}
+  .tape .tl.dash{top:var(--dash-top,38px); border-radius:calc(var(--mh,26px) * .2)}
+  .tape .tl.live{top:var(--dot-top,6px); border-radius:calc(var(--mh,26px) * .27)}
+  .tape .tl.live.armed{top:var(--dash-top,38px); border-radius:calc(var(--mh,26px) * .2)}
+  .next-line{
+    position:absolute; top:var(--line-top,6px); height:var(--line-h,72px); width:1px; margin-left:0; border-radius:0;
+    background:var(--red); opacity:.92;
+    animation:nextPulse 1.1s ease-in-out infinite alternate; pointer-events:none;
+  }
+  .next-line.pending{opacity:.62}
+  @keyframes nextPulse{from{opacity:.55} to{opacity:.95}}
+  /* 多行：行高由高度/行数决定（内联），从下往上——当前行在最下、旧记录往上换行；
+     多行统一单轨：点与划都在各自行的中线上 */
+  .tape.multi .trow{
+    background-image:linear-gradient(var(--tape-lane),var(--tape-lane));
+    background-size:100% 1px; background-position:0 50%; background-repeat:no-repeat;
+  }
+  .tape.multi .trow.old{box-shadow:inset 0 1px 0 var(--tape-tick)}
+  .tape.multi .tl,
+  .tape.multi .tl.dot,
+  .tape.multi .tl.dash,
+  .tape.multi .tl.live,
+  .tape.multi .tl.live.armed{top:var(--one-top,20px)}
+  .tape.multi .tl.dot{border-radius:calc(var(--mh,26px) * .27)}
+  .tape.multi .tl.dash, .tape.multi .tl.live.armed{border-radius:calc(var(--mh,26px) * .2)}
+
+  /* 主舞台：左电码树（吃掉剩余高度）+ 右指令台 */
+  .stage{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,29vw,470px); gap:12px; margin-top:0}
+  /* 左栏：视图页签 + 图/表区域（自适应剩余高度） */
+  .left-col{min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px}
+  .view-bar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .view-tabs{
+    flex:0 0 auto; display:flex; gap:3px; align-self:auto; padding:3px;
+    border-radius:999px; background:var(--chip-bg); border:1px solid var(--chip-edge);
+  }
+  /* Koch 训练入口：贴在视图标签栏最右边（贴边） */
+  .koch-tab{
+    flex:0 0 auto; background:var(--chip-bg); border:1px solid var(--chip-edge); color:var(--chip-text);
+    font-family:inherit; font-size:11.5px; letter-spacing:.08em; padding:5px 12px; border-radius:999px;
+    cursor:pointer; white-space:nowrap; transition:.15s;
+  }
+  .koch-tab:hover{color:var(--ink); border-color:var(--chip-hover)}
+  .koch-tab.on{background:var(--amber); border-color:var(--amber); color:#20140a; font-weight:600}
+
+  /* Koch 训练：独立视图（不再放手册里），占左图区 */
+  .view-koch.on{align-items:stretch; justify-content:stretch; text-align:left}
+  .koch-view{
+    position:relative; width:100%; height:100%; overflow-y:auto; display:block;
+    padding:0; -webkit-overflow-scrolling:touch;
+  }
+  .kv-card{width:100%; max-width:none; background:var(--panel-bg); border:1px solid var(--panel-edge); border-radius:18px; padding:clamp(12px,1.8vh,18px) clamp(14px,1.8vw,22px); min-width:0; box-shadow:inset 0 1px 0 var(--panel-hi)}
+  .koch-view > .kv-card:first-child{height:100%}
+  .kv-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; flex-wrap:wrap}
+  .kv-title-wrap{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; min-width:0}
+  .kv-help-btn{
+    flex:0 0 auto; background:var(--chip-bg); color:var(--chip-text); border:1px solid var(--chip-edge); border-radius:999px;
+    padding:4px 11px; font-family:inherit; font-size:10.5px; letter-spacing:.06em; cursor:pointer; white-space:nowrap; transition:.15s;
+  }
+  .kv-help-btn:hover{color:var(--ink); border-color:var(--chip-hover)}
+  .kv-help-btn[aria-expanded="true"]{border-color:var(--amber); color:var(--amber)}
+  /* 打开玩法帮助：直接覆盖在 Koch 主面板上方 */
+  .kv-help{
+    position:absolute; inset:0; z-index:5; width:auto; height:auto; max-width:none; overflow-y:auto;
+    display:block; padding:14px 18px 20px; border-radius:18px;
+    box-shadow:0 18px 46px rgba(0,0,0,.45), inset 0 1px 0 var(--panel-hi);
+  }
+  .kv-help[hidden]{display:none}
+  .kv-help ol li{font-size:13px; line-height:1.85}
+  .kv-help .koch-order{font-size:12px}
+  .kv-head h2{margin:0; font-size:18px; font-weight:600; letter-spacing:.14em; color:var(--ink)}
+  .kv-head .en{font-size:9.5px; letter-spacing:.2em; color:var(--dim)}
+  .kv-big{display:flex; align-items:center; gap:10px; margin:4px 0 8px; flex-wrap:wrap}
+  .kv-char{
+    display:inline-flex; align-items:center; justify-content:center; min-width:86px; height:74px; padding:0 16px; flex:0 0 auto;
+    border-radius:14px; background:var(--tape-bg); border:1px solid var(--panel-edge); box-shadow:var(--tape-inset);
+    font:700 44px ui-monospace,Consolas,monospace; color:var(--amber); line-height:1;
+  }
+  .kv-desc{flex:1 1 180px; min-width:0; font-size:13px; color:var(--dim); line-height:1.7}
+  .kv-title{margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--amber)}
+  .kv-card ol{margin:0; padding-left:18px}
+  .kv-card ol li{font-size:12px; line-height:1.78; color:var(--ink); margin:0 0 3px}
+  .kv-card ol li b{color:var(--ink); font-weight:600}
+  .koch-order{font-size:11.5px; line-height:1.9; color:var(--dim); word-break:break-word; font-family:ui-monospace,Consolas,monospace}
+  .koch-view .koch-chars{gap:8px; margin:10px 0 4px}
+  .koch-view .koch-ch{height:38px; min-width:38px; font-size:16px}
+  .koch-view .koch-btn{padding:12px 22px; font-size:14px}
+  .koch-view .koch-info{font-size:13px}
+  .koch-view .koch-progress{height:10px}
+  .koch-view .koch-msg{font-size:13px}
+  .koch-view .koch-top{margin:10px 0}
+  @media (max-width:1079px), (max-height:559px){
+    .koch-view{height:auto; overflow:visible}
+  }
+  @media (max-width:700px){
+    .koch-view{padding:0}
+    .koch-view > .kv-card:first-child{height:auto}
+    .kv-char{min-width:56px; height:52px; font-size:30px; padding:0 10px}
+    .kv-card{padding:11px 12px; border-radius:16px}
+    .kv-help-btn{padding:4px 9px; font-size:10px}
+    .koch-view .koch-ch{height:32px; min-width:32px; font-size:14px}
+    .koch-view .koch-btn{padding:10px 16px; font-size:13px}
+    .koch-view .koch-info{font-size:12px}
+    .kv-help{position:fixed; inset:10px; z-index:70; border-radius:16px; padding:12px 14px 16px}
+    .kv-help ol li{font-size:12px}
+  }
+  .vtab{
+    background:transparent; border:0; color:var(--chip-text); font-family:inherit; font-size:11.5px;
+    letter-spacing:.08em; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:.15s;
+  }
+  .vtab:hover{color:var(--ink)}
+  .vtab.koch-set{color:var(--green); box-shadow:0 0 0 1px var(--green) inset}
+  .vtab.on{background:var(--amber); color:#20140a; font-weight:600}
+  /* 电码树/数字链表/符号表/全部：自适应剩余空间，居中显示 */
+  .tree-wrap{
+    flex:1 1 auto; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; border-radius:16px; padding:0; position:relative;
+  }
+  .view{display:none; width:100%; height:100%; min-height:0; min-width:0; align-items:center; justify-content:center}
+  .view.on{display:flex}
+  #tree, #digitChart, #symChart{display:block; width:100%; height:100%; min-width:0; min-height:0}
+
+  /* 数字链表：每行 数字LED — 5 个点/划单元串成一条链 */
+  .dchart .dchain{stroke:var(--wire); stroke-width:2.4; stroke-linecap:round}
+  .dchart .drow{cursor:pointer}
+  .dchart .drow:hover .dchain{stroke:var(--node-stroke)}
+  .dchart .dnode .shape{stroke-width:2}
+  .dchart .dnode text{font-size:22px; pointer-events:auto}
+  .dchart .delem .shape{fill:var(--node-fill); stroke:var(--node-stroke); stroke-width:1.8; transition:fill .12s, stroke .12s}
+  .dchart .delem .dcore{fill:var(--node-core); stroke:none; transition:fill .12s}
+  .dchart .delem.lit .shape{fill:var(--node-path-fill); stroke:var(--amber); filter:drop-shadow(0 0 8px rgba(255,140,40,.8))}
+  .dchart .delem.lit .dcore{fill:var(--node-path-core)}
+  .dchart .dnode.current .shape{filter:drop-shadow(0 0 14px rgba(61,255,112,.95))}
+  .dchart .drow.playing .dnode .shape{fill:var(--node-cur-fill); stroke:var(--node-cur-stroke)}
+  .dchart .drow.playing .dnode text{fill:var(--node-cur-text)}
+  .dchart .delem.hit .shape{fill:var(--node-cur-fill); stroke:var(--node-cur-stroke); stroke-width:2.2; filter:drop-shadow(0 0 10px rgba(61,255,112,.9))}
+  .dchart .delem.hit .dcore{fill:var(--node-cur-core)}
+  /* 符号链表：两列（9+8）排布，节点略小、符号字 20px */
+  .schart .dnode .shape{stroke-width:1.8}
+  .schart .dnode text{font-size:20px}
+  .schart .delem .shape{stroke-width:1.6}
+  .schart .dchain{stroke-width:2}
+
+  /* 字符卡片：全部一起 = 字母 / 数字 / 符号 三组 */
+  .char-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; width:100%}
+  .view-all.on{align-items:stretch}
+  .all-wrap{--ch:48px; width:100%; height:100%; max-height:100%; overflow:hidden; display:flex; flex-direction:column; gap:8px}
+  .all-group{display:flex; flex-direction:column; gap:5px; min-height:0; flex:0 0 auto}
+  .all-head{display:flex; align-items:center; gap:6px; line-height:1.35; padding:1px 2px 0; flex:0 0 auto; user-select:none; -webkit-user-select:none}
+  .all-head .ag-name{font-size:11.5px; font-weight:700; letter-spacing:.2em; color:var(--amber)}
+  .all-head .ag-en{font-size:9px; letter-spacing:.18em; color:var(--dim)}
+  .all-head .ag-rule{flex:1 1 auto; height:1px; background:var(--panel-edge); margin:0 4px}
+  .all-head .ag-n{font-size:10px; color:var(--dim); font-family:"Consolas",ui-monospace,monospace}
+  .all-wrap .char-grid{flex:1 1 auto; width:100%; min-height:0; height:auto; gap:8px; grid-template-columns:repeat(10,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); align-content:stretch}
+  .ccard{
+    position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    padding:9px 6px 8px; border-radius:12px; background:var(--panel-bg); border:1px solid var(--panel-edge);
+    color:var(--ink); font-family:inherit; cursor:pointer; user-select:none; -webkit-user-select:none;
+    transition:border-color .12s, box-shadow .12s, transform .06s, background .12s;
+  }
+  .ccard:hover{border-color:var(--chip-hover)}
+  .ccard:active{transform:translateY(1px)}
+  .ccard .cc-ch{font-weight:700; line-height:1; font-size:26px; font-family:"Segoe UI",Arial,sans-serif}
+  .ccard .cc-code{display:flex; align-items:center; gap:4px; height:8px}
+  .mc{display:block; border-radius:99px; background:var(--amber); transition:background .08s, box-shadow .08s}
+  .mc.dot{width:5px; height:5px}
+  .mc.dash{width:15px; height:5px}
+  .ccard.playing{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset, 0 0 18px rgba(61,255,112,.35)}
+  .ccard.playing .cc-ch{color:var(--green)}
+  .mc.hit{background:var(--green); box-shadow:0 0 8px rgba(61,255,112,.85)}
+  .ccard.path{border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset}
+  .ccard.current{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset, 0 0 16px rgba(61,255,112,.35); background:var(--node-cur-fill); color:var(--node-cur-text)}
+  .ccard.current .cc-ch{color:var(--node-cur-text)}
+  .ccard.current .mc{background:var(--node-cur-text)}
+  .ccard.error{border-color:var(--red)}
+  .ccard.sm{
+    padding:clamp(3px, calc(var(--ch) * .1), 10px) 5px;
+    gap:clamp(1px, calc(var(--ch) * .075), 6px);
+    border-radius:clamp(7px, calc(var(--ch) * .16), 12px); min-height:0;
+  }
+  /* 行高 1.12 给大写字母上下留出字形余量，字号按行高保守取值，避免字形顶到卡片上沿/圆角 */
+  .ccard.sm .cc-ch{font-size:clamp(12px, calc(var(--ch) * .42), 32px); line-height:1.12}
+  .ccard.sm .cc-code{gap:4px; height:clamp(4px, calc(var(--ch) * .11), 8px)}
+  .ccard.sm .mc.dot{width:clamp(3px, calc(var(--ch) * .07), 5px); height:clamp(3px, calc(var(--ch) * .07), 5px)}
+  .ccard.sm .mc.dash{width:clamp(8px, calc(var(--ch) * .2), 15px); height:clamp(3px, calc(var(--ch) * .07), 5px)}
+
+  .side{min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; overflow:hidden}
+  .wire{fill:none; stroke:var(--wire); stroke-width:2.4; stroke-linecap:round; transition:stroke .12s}
+  .wire.lit{stroke:var(--amber); stroke-width:3.2; filter:drop-shadow(0 0 6px rgba(255,150,50,.85))}
+  .node .shape{fill:var(--node-fill); stroke:var(--node-stroke); stroke-width:2; transition:fill .12s, stroke .12s}
+  .node .core{fill:var(--node-core); stroke:none; transition:fill .12s}
+  .node text{fill:var(--node-label); font:600 17px "Segoe UI",Arial,sans-serif; pointer-events:none; user-select:none; letter-spacing:.02em}
+  .node.path .shape{fill:var(--node-path-fill); stroke:var(--amber); filter:drop-shadow(0 0 9px rgba(255,140,40,.85))}
+  .node.path .core{fill:var(--node-path-core)}
+  .node.path text{fill:var(--node-path-text)}
+  .node.current .shape{fill:var(--node-cur-fill); stroke:var(--node-cur-stroke); stroke-width:2.2; filter:drop-shadow(0 0 14px rgba(61,255,112,.95)) drop-shadow(0 0 30px rgba(61,255,112,.5))}
+  .node.current .core{fill:var(--node-cur-core)}
+  .node.current text{fill:var(--node-cur-text)}
+  .node.error .shape{fill:var(--node-err-fill); stroke:var(--red); stroke-width:2.2; filter:drop-shadow(0 0 14px rgba(255,70,70,.95))}
+  .node.error .core{fill:var(--node-err-core)}
+  .node.error text{fill:var(--node-err-text)}
+  /* 顶部轴心：一枚黄色菱形标记（与灯珠/灯块同一套材质，不做灯造型） */
+  .lamp .lamp-shape{fill:var(--lamp-bulb); stroke:var(--lamp-edge); stroke-width:2; stroke-linejoin:round; filter:drop-shadow(0 0 6px rgba(255,216,77,.45)); transition:fill .12s}
+  .lamp .lamp-core{fill:var(--lamp-core); transition:fill .12s}
+  .lamp.on .lamp-shape{fill:var(--lamp-bulb-on); animation:pulse .55s ease-in-out infinite alternate}
+  .lamp.on .lamp-core{fill:#fffbe6}
+  @keyframes pulse{from{filter:drop-shadow(0 0 8px rgba(255,230,120,.85))} to{filter:drop-shadow(0 0 22px rgba(255,240,160,1))}}
+  .tree-wrap.shake{animation:shake .32s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  #tree .node, .dchart .drow, #allWrap .ccard{cursor:pointer}
+  .node.playing .shape{fill:var(--node-path-fill); stroke:var(--amber); filter:drop-shadow(0 0 12px rgba(255,140,40,.9))}
+  .node.playing .core{fill:var(--node-path-core)}
+  .node.playing text{fill:var(--node-path-text)}
+  .node.hit .shape{fill:var(--node-path-fill); stroke:var(--amber); filter:drop-shadow(0 0 12px rgba(255,140,40,.9))}
+  .node.hit .core{fill:var(--node-path-core)}
+  .node.hit text{fill:var(--node-path-text)}
+  .wire.hit{stroke:var(--amber); stroke-width:3.2; filter:drop-shadow(0 0 6px rgba(255,150,50,.85))}
+
+  /* 接收模式：听抄面板（发送模式下隐藏） */
+  .board .recv-panel{display:none}
+  .board.recv-mode .dash, .board.recv-mode .keyrow{display:none}
+  .board.recv-mode .recv-panel{display:flex}
+  .recv-panel{flex:1 1 auto; min-height:0; justify-content:center; align-items:center; text-align:center; gap:14px; padding:clamp(14px,2.2vh,24px) clamp(14px,1.6vw,24px)}
+  .rx-head{width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:11px; letter-spacing:.2em; color:var(--label)}
+  .rx-stats{font-family:"Consolas",ui-monospace,monospace; font-size:10.5px; letter-spacing:.04em; color:var(--dim)}
+  .rx-hear{width:100%; display:flex; flex-direction:column; align-items:center; gap:8px}
+  .rx-play{
+    background:var(--chip-bg); border:1px solid var(--chip-edge); color:var(--ink);
+    border-radius:14px; padding:14px 26px; font-family:inherit; font-size:15px; font-weight:600; letter-spacing:.08em;
+    cursor:pointer; transition:.15s; min-width:200px;
+  }
+  .rx-play:hover{border-color:var(--amber); color:var(--amber)}
+  .rx-play.playing{border-color:var(--green); color:var(--green); box-shadow:0 0 0 1px var(--green) inset, 0 0 20px rgba(61,255,112,.25)}
+  .rx-hint{font-size:11px; color:var(--dim); line-height:1.65; max-width:420px}
+  .rx-answer{width:100%; display:flex; justify-content:center}
+  .rx-input{
+    width:min(320px,100%); background:var(--tape-bg); border:1px solid var(--tape-edge); border-radius:12px;
+    color:var(--ink); font:700 clamp(24px,3.6vh,36px)/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;
+    padding:8px 12px; text-align:center; outline:none; letter-spacing:.12em; box-shadow:var(--tape-inset);
+  }
+  .rx-input::placeholder{font-size:12px; font-weight:400; letter-spacing:.06em; color:var(--dim); font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  .rx-input:focus{border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset}
+  .rx-input.ok{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset}
+  .rx-input.bad{border-color:var(--red); box-shadow:0 0 0 1px var(--red) inset}
+  .rx-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+  .rx-key{
+    background:var(--chip-bg); border:1px solid var(--chip-edge); color:var(--chip-text);
+    border-radius:10px; padding:9px 18px; font-family:inherit; font-size:12px; font-weight:600; letter-spacing:.08em; cursor:pointer; transition:.15s;
+  }
+  .rx-key:hover{border-color:var(--chip-hover); color:var(--ink)}
+  .rx-key.primary{border-color:var(--amber); color:var(--amber)}
+  .rx-result{width:100%; min-height:28px; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size:13px; letter-spacing:.04em; color:var(--dim); line-height:1.6}
+  .rx-result.ok{color:var(--green)}
+  .rx-result.bad{color:var(--red)}
+  .rx-result .ans{font-family:ui-monospace,Consolas,monospace; font-size:20px; font-weight:700; color:var(--ink)}
+  .rx-result .code{font-family:ui-monospace,Consolas,monospace; color:var(--amber); letter-spacing:.1em}
+  .rx-result.ok .ans{color:var(--green)}
+
+  /* 输入 / 输出：两块面板弹性撑满右栏剩余高度 */
+  .dash{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px; margin-top:0}
+  .panel{
+    display:flex; flex-direction:column; min-height:0;
+    background:var(--panel-bg); border:1px solid var(--panel-edge); border-radius:16px;
+    padding:clamp(10px,1.5vh,16px) clamp(12px,1.4vw,18px); box-shadow:inset 0 1px 0 var(--panel-hi);
+  }
+  .dash .panel{flex:1 1 auto; min-height:0}
+  .dash .input-panel{flex:0 0 auto}
+  .label{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; font-size:11px; letter-spacing:.2em; color:var(--label)}
+  .en{opacity:.55; margin-left:6px; font-size:10px; letter-spacing:.24em}
+  .actions{display:flex; gap:6px; letter-spacing:0}
+  .actions button{
+    background:transparent; border:1px solid var(--btn-edge); color:var(--btn-text); font-size:11px;
+    border-radius:7px; padding:3px 9px; cursor:pointer; transition:.15s; font-family:inherit;
+  }
+  .actions button:hover{border-color:var(--btn-hover); color:var(--ink)}
+  .symbols{
+    flex:0 0 auto; height:clamp(46px,7vh,80px);
+    display:flex; align-items:center; gap:10px;
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:clamp(28px,4.6vh,50px); font-weight:600; letter-spacing:0; line-height:1; color:var(--amber);
+    text-shadow:0 0 16px rgba(255,150,50,.5);
+  }
+  /* 标准点划位置槽：按当前候选码长排出的固定格位，已填=亮符号，下一格=预览，其余=空位 */
+  .sym-row{display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto; overflow:hidden}
+  .sym-row .slot{display:inline-flex; align-items:center; justify-content:center; min-width:.66em; height:1em; line-height:1; flex:0 0 auto; text-shadow:none}
+  .sym-row .slot.filled{color:var(--amber); text-shadow:0 0 16px rgba(255,150,50,.5)}
+  .sym-row .slot.err{color:var(--red); text-shadow:0 0 14px rgba(255,70,70,.6)}
+  .sym-row .slot.preview{color:var(--preview)}
+  .sym-row .slot.preview.over{color:var(--amber); text-shadow:0 0 16px rgba(255,150,50,.65)}
+  .sym-row .slot.empty::after{content:""; width:.46em; height:.1em; min-height:2px; border-radius:2px; background:var(--ghost); opacity:.55}
+  /* 当前前缀字母的大号预览（贴在符号行右侧；空态显示淡绿色 ? 占位） */
+  .cur-letter{
+    margin-left:auto; padding-left:10px; flex:0 0 auto;
+    font-family:"Segoe UI",Arial,sans-serif; font-weight:700; line-height:.9;
+    font-size:clamp(40px,7.4vh,84px); letter-spacing:0;
+    color:var(--green); text-shadow:none;
+    opacity:.14; transform:scale(.92); transition:opacity .12s, transform .12s, text-shadow .12s;
+  }
+  .cur-letter.on{opacity:1; transform:scale(1); text-shadow:0 0 26px rgba(61,255,112,.55)}
+  .hold-row{flex:0 0 auto; display:flex; align-items:center; gap:10px; margin-top:4px; height:12px}
+  .hold-meter{
+    position:relative; flex:1; height:8px; background:var(--meter-bg); border-radius:99px; overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.04);
+  }
+  .hold-fill{position:absolute; left:0; top:0; bottom:0; width:0%; background:var(--meter-fill); border-radius:99px}
+  .hold-meter.over .hold-fill{background:linear-gradient(90deg,#ff7a2e,#ffc14d); box-shadow:0 0 12px rgba(255,150,50,.75)}
+  .hold-mark{position:absolute; left:41.6%; top:0; bottom:0; width:2px; background:var(--meter-mark); border-radius:2px}
+  .hold-note{font-size:11px; color:var(--note); white-space:nowrap; letter-spacing:.02em}
+  .hold-note b{color:var(--note-hi); font-weight:600; font-family:ui-monospace,Consolas,monospace}
+  .err{flex:0 0 auto; height:15px; margin-top:2px; font-size:11.5px; color:var(--err); opacity:0; transition:opacity .15s; letter-spacing:.03em}
+  .err.show{opacity:1}
+  .out{
+    flex:1 1 auto; min-height:0; overflow-y:auto; padding:6px 0 2px;
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:clamp(22px,3.2vh,36px); letter-spacing:.12em; line-height:1.4; color:var(--out-text);
+    word-break:break-all; text-shadow:var(--out-glow);
+    scrollbar-width:thin; scrollbar-color:var(--btn-edge) transparent;
+  }
+  .out.is-empty{display:flex; align-items:center; justify-content:center}
+  .out .sp{display:inline-block; width:.55em; opacity:.5}
+  .out .new{animation:popIn .18s ease-out}
+  @keyframes popIn{from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:translateY(0)}}
+  .placeholder{color:var(--placeholder); font-size:clamp(15px,2vh,21px); letter-spacing:.06em; font-family:inherit; text-shadow:none}
+  .caret{display:inline-block; width:2px; height:.95em; background:var(--green); vertical-align:-.12em; margin-left:3px; box-shadow:0 0 8px rgba(61,255,112,.8); animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{to{visibility:hidden}}
+
+  /* 发报键 */
+  .keyrow{flex:0 0 auto; display:flex; flex-direction:column; align-items:stretch; gap:8px; margin-top:0}
+  .keycap{
+    flex:0 0 auto; width:100%; min-width:0; padding:8px 14px 7px; border-radius:15px;
+    background:var(--key-bg); border:1px solid var(--key-edge); box-shadow:var(--key-shadow);
+    cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    transition:transform .06s, box-shadow .06s, border-color .08s;
+  }
+  .keycap.down{transform:translateY(3px); border-color:var(--key-edge-down); box-shadow:var(--key-down-shadow)}
+  /* 双桨模式：左桨=点，右桨=划，可同时按（squeeze 交替） */
+  .paddles{display:none; gap:10px; width:100%; flex:0 0 auto}
+  .board.paddle-mode .paddles{display:flex}
+  /* iambic 捏发模式（A 松手即停 / B 挤发松手补一拍）：仅双桨模式显示在桨下方 */
+  .iambic-row{display:none; align-items:center; justify-content:center; gap:6px; flex:0 0 auto}
+  .board.paddle-mode .iambic-row{display:flex}
+  .iambic-lbl{font-size:10px; letter-spacing:.14em; color:var(--dim); font-family:"Consolas",ui-monospace,monospace}
+  .iambic-seg{display:flex; gap:4px}
+  .iambic-seg .mini{padding:3px 10px; text-align:center; white-space:nowrap}
+  .board.paddle-mode #pad{display:none}
+  .paddle{
+    flex:1 1 0; min-width:0; padding:11px 12px 10px; border-radius:15px;
+    background:var(--key-bg); border:1px solid var(--key-edge); box-shadow:var(--key-shadow);
+    color:var(--key-main); font-family:inherit; cursor:pointer;
+    user-select:none; -webkit-user-select:none; touch-action:none;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    transition:transform .06s, box-shadow .06s, border-color .08s, background .08s;
+  }
+  .paddle .p-sign{font-size:24px; font-weight:700; line-height:1; color:var(--amber)}
+  .paddle-dot .p-sign{color:var(--green)}
+  .paddle .p-name{font-size:14px; font-weight:600; letter-spacing:.16em; color:var(--key-main); transition:color .08s}
+  .paddle .p-key{font-size:10px; letter-spacing:.05em; color:var(--key-sub); font-family:"Consolas",ui-monospace,monospace}
+  .paddle.down{transform:translateY(3px); border-color:var(--amber); background:var(--panel-bg); box-shadow:var(--key-down-shadow)}
+  .paddle-dot.down{border-color:var(--green)}
+  .paddle.down .p-name{color:var(--key-main-down)}
+  .tips-paddle{display:none}
+  .board.paddle-mode .tips-single{display:none}
+  .board.paddle-mode .tips-paddle{display:block}
+  .k-main{font-size:14px; font-weight:600; letter-spacing:.18em; color:var(--key-main); transition:color .08s}
+  .k-sub{font-size:10.5px; color:var(--key-sub); letter-spacing:.09em}
+  .keycap.down .k-main{color:var(--key-main-down)}
+  .tips{flex:1 1 auto; min-width:0; font-size:11px; line-height:1.7; color:var(--tips)}
+  .tips p{margin:0}
+  .tips b{color:var(--tips-hi); font-family:ui-monospace,Consolas,monospace; font-weight:600}
+
+  /* ───────── 响应式：宽≥1080 且 高≥560 走双栏整屏（无滚动）───────── */
+  @media (max-width:1079px), (max-height:559px){
+    body{height:auto; min-height:100%; overflow-y:auto; overflow-x:hidden; padding:14px 12px 28px; gap:12px}
+    .app{flex:none}
+    .board{flex:none; padding:16px 14px 20px; border-radius:24px}
+    .screw-tr{top:10px; right:10px; width:28px; height:28px}
+    header.top{margin-right:32px}
+    .stage{display:flex; flex-direction:column; gap:10px; min-height:0; margin-top:6px}
+    .left-col{min-height:0; gap:8px}
+    .tree-wrap{flex:none; height:auto; min-height:0; overflow:visible; padding:4px 0 8px}
+    .view{height:auto}
+    #tree, #digitChart, #symChart{width:100%; height:auto; min-width:0; min-height:0}
+    .view-all.on{align-items:flex-start}
+    .all-wrap{height:auto; max-height:none; overflow:visible; padding-right:0; gap:12px}
+    .all-group{flex:none}
+    .all-wrap .char-grid{flex:none; height:auto; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); grid-auto-rows:auto; gap:6px}
+    .ccard.sm{min-height:46px}
+    .side{overflow:visible; gap:10px; min-height:0}
+    .dash{flex:none; display:grid; grid-template-columns:1fr; gap:10px}
+    .dash .panel{flex:none}
+    .out{flex:none; min-height:52px; max-height:150px}
+    .keyrow{gap:8px}
+    .keycap{width:100%}
+  }
+  /* 手机：单列 + 灯珠图放大描边与字号，保持整图可见不横向滚动 */
+  @media (max-width:700px){
+    body{padding:10px 8px 24px; gap:10px}
+    .app{gap:10px}
+    .board{padding:14px 10px 18px; border-radius:20px}
+    header.top{gap:8px; margin-right:28px}
+    h1{font-size:18px; letter-spacing:.26em}
+    .ctrl{gap:6px}
+    .speed{padding:3px 10px; gap:6px}
+    .speed input[type=range]{width:82px}
+    .speed b{min-width:40px; font-size:10.5px}
+    .chip{padding:5px 10px; font-size:11px}
+    .audio-panel,.tape-panel{width:240px; right:-2px}
+    .tape-wrap{margin-top:2px}
+    .tape-head{font-size:10px; gap:4px; padding-bottom:4px}
+    .tape-head .en{font-size:9px; letter-spacing:.14em}
+    #tapeMeta{font-size:9.5px}
+    .node text{font-size:18px}
+    /* 手机端图表放大到可读尺寸（约 720px 宽），在左图区内横向滑动查看 */
+    .tree-wrap{
+      overflow-x:auto; overflow-y:hidden; align-items:flex-start; justify-content:flex-start; padding-bottom:4px;
+      -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+    }
+    .view-letters, .view-digits, .view-symbols{min-width:720px}
+    #tree, #digitChart, #symChart{width:720px; height:auto; min-width:720px}
+    .wire{stroke-width:4}
+    .node .shape{stroke-width:4}
+    .lamp .lamp-shape{stroke-width:3.6}
+    .dash .panel{padding:10px 12px}
+    .symbols{height:auto; min-height:52px; font-size:30px}
+    .cur-letter{font-size:48px}
+    .out{min-height:60px; max-height:140px; font-size:22px}
+    .keycap{padding:9px 10px 8px}
+    .paddle{padding:9px 8px; gap:6px}
+    .iambic-seg .mini{padding:3px 8px; font-size:10px}
+    .paddle .p-sign{font-size:20px}
+    .paddle .p-name{font-size:12.5px; letter-spacing:.1em}
+    .paddle .p-key{font-size:9px}
+    .k-main{font-size:13px; letter-spacing:.12em}
+    .k-sub{font-size:10px}
+    .tips{font-size:11px; line-height:1.65}
+    .vtab{font-size:10.5px; padding:4px 10px}
+    .koch-tab{font-size:10.5px; padding:4px 10px}
+    .all-wrap .char-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .all-head .ag-en{display:none}
+    .sym-row{gap:7px}
+    .txrx-btn{font-size:10.5px; padding:3px 9px}
+    .rx-play{padding:12px 18px; font-size:14px; min-width:170px}
+    .rx-key{padding:8px 14px}
+  }
+  @media (max-width:460px){
+    .ctrl{gap:4px}
+    .chip{padding:3px 7px; font-size:10px; letter-spacing:.03em}
+    .speed{padding:3px 8px; gap:5px}
+    .txrx-btn{font-size:10px; padding:3px 8px}
+    .iambic-seg .mini{padding:4px 8px; font-size:10px}
+    .node text{font-size:20px}
+    .wire{stroke-width:5}
+    .node .shape{stroke-width:4.6}
+    .lamp .lamp-shape{stroke-width:4.2}
+    .symbols{font-size:26px; min-height:46px}
+    .cur-letter{font-size:42px}
+    .out{font-size:20px}
+  }
+  /* ================= 通联手册 / Q 码 / Koch 训练 ================= */
+  .manual-overlay{
+    position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+    padding:clamp(8px,2vh,24px); background:rgba(4,6,9,.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .manual-overlay[hidden]{display:none}
+  .manual{
+    width:min(1120px,100%); height:min(880px,92vh); display:flex; flex-direction:column; min-height:0;
+    background:var(--panel-bg); border:1px solid var(--panel-edge); border-radius:20px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 var(--panel-hi); overflow:hidden; color:var(--ink);
+  }
+  .manual-head{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px 8px}
+  .manual-title{font-size:15px; font-weight:600; letter-spacing:.2em; color:var(--ink); white-space:nowrap}
+  .manual-title .en{font-weight:400; opacity:.5; font-size:9.5px; letter-spacing:.24em; margin-left:8px}
+  .manual-close{padding:5px 12px}
+  .manual-tabs{flex:0 0 auto; display:flex; gap:4px; padding:0 16px 10px; border-bottom:1px solid var(--panel-edge); overflow-x:auto; scrollbar-width:none}
+  .manual-tabs::-webkit-scrollbar{display:none}
+  .manual-tabs .vtab{flex:0 0 auto}
+  .manual-body{flex:1 1 auto; min-height:0; overflow-y:auto; padding:14px 18px 24px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+  .mpane{display:none}
+  .mpane.on{display:block}
+  .m-intro{font-size:12px; line-height:1.8; color:var(--dim); margin:0 0 12px}
+  .m-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:12px; align-items:start}
+  .m-card{background:var(--chip-bg); border:1px solid var(--chip-edge); border-radius:14px; padding:12px 14px; min-width:0}
+  .m-card h3{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--amber)}
+  .m-card p{font-size:12px; line-height:1.8; color:var(--ink); margin:6px 0}
+  .m-card ul, .m-card ol{margin:0; padding-left:18px}
+  .m-card li{font-size:12px; line-height:1.78; color:var(--ink); margin:0 0 3px}
+  .m-card b{color:var(--ink); font-weight:600}
+  .m-key{
+    font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:11.5px; color:var(--amber);
+    background:rgba(255,154,63,.12); border-radius:5px; padding:1px 5px; letter-spacing:.02em;
+  }
+  .m-say{
+    font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; line-height:1.7; color:var(--ink);
+    background:var(--tape-bg); border:1px solid var(--tape-edge); border-radius:10px; padding:7px 10px; margin:5px 0 8px;
+    white-space:pre-wrap; word-break:break-word; box-shadow:var(--tape-inset);
+  }
+  .m-say b{color:var(--amber); font-weight:600}
+  .m-table{width:100%; border-collapse:collapse; font-size:12px; margin:4px 0 8px}
+  .m-table th{
+    text-align:left; font-size:10.5px; letter-spacing:.08em; color:var(--dim); font-weight:600;
+    padding:6px 8px; border-bottom:1px solid var(--panel-edge); white-space:nowrap;
+  }
+  .m-table td{padding:6px 8px; border-bottom:1px solid var(--panel-edge); vertical-align:top; line-height:1.6; color:var(--ink)}
+  .m-table tr:last-child td{border-bottom:0}
+  .m-table td.k{font-family:ui-monospace,Consolas,monospace; font-weight:700; color:var(--amber); white-space:nowrap; width:58px}
+  .m-table td.en{color:var(--dim); font-size:10.5px; line-height:1.5}
+  .m-two{display:grid; grid-template-columns:1.05fr .95fr; gap:14px; align-items:start}
+  .m-sec-h{margin:0 0 6px; font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--amber)}
+  .m-search{
+    width:100%; box-sizing:border-box; background:var(--tape-bg); border:1px solid var(--tape-edge); border-radius:10px;
+    color:var(--ink); font-family:inherit; font-size:13px; padding:8px 12px; outline:none; margin:0 0 12px;
+    box-shadow:var(--tape-inset);
+  }
+  .m-search:focus{border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset}
+  .m-search::placeholder{color:var(--dim); font-size:12px}
+  .m-empty{font-size:12px; color:var(--dim); padding:8px 2px}
+  .m-empty[hidden]{display:none}
+
+  /* Koch 训练面板 */
+  .koch-top{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:8px 0}
+  .koch-info{font-size:12px; color:var(--dim); line-height:1.7}
+  .koch-info b{color:var(--ink); font-weight:600}
+  .koch-btn{
+    background:var(--amber); color:#20140a; border:1px solid transparent; border-radius:10px; padding:9px 16px;
+    font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:.06em; cursor:pointer; transition:.15s;
+  }
+  .koch-btn:hover{filter:brightness(1.08)}
+  .koch-btn.ghost{background:var(--chip-bg); color:var(--chip-text); border-color:var(--chip-edge); font-weight:600}
+  .koch-btn.ghost:hover{border-color:var(--chip-hover); color:var(--ink); filter:none}
+  .koch-btn[hidden]{display:none}
+  .koch-progress{height:8px; border-radius:99px; background:var(--tape-bg); border:1px solid var(--panel-edge); overflow:hidden; margin:6px 0 10px}
+  .koch-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--amber),var(--green)); transition:width .25s}
+  .koch-chars{display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 4px}
+  .koch-ch{
+    min-width:28px; height:28px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center;
+    border-radius:8px; border:1px solid var(--chip-edge); background:var(--chip-bg); color:var(--dim);
+    font:700 13px ui-monospace,Consolas,monospace; white-space:nowrap;
+  }
+  .koch-ch.on{color:var(--ink); border-color:var(--chip-hover)}
+  .koch-ch.new{color:var(--green); border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset}
+  .koch-ch small{font-size:8.5px; font-weight:400; margin-left:3px; color:var(--dim); font-family:ui-monospace,Consolas,monospace}
+  .koch-ch small.good{color:var(--green)}
+  .koch-ch small.weak{color:var(--red)}
+  .koch-msg{margin:8px 0 0; font-size:12px; line-height:1.7; color:var(--green); min-height:20px}
+  .koch-msg.ok{color:var(--green)}
+  .koch-msg.bad{color:var(--red); font-weight:600}
+  .kv-char.bad{border-color:var(--red); color:var(--red)}
+  .koch-up{font-size:12px; color:var(--green); font-weight:600}
+
+  /* Koch 发报训练提示条（当前输入面板内，仅发送模式 + Koch 进行中显示） */
+  .koch-prompt{
+    flex:0 0 auto; display:flex; align-items:center; gap:8px; margin:2px 0 6px; padding:5px 8px;
+    border-radius:9px; background:var(--chip-bg); border:1px solid var(--green);
+  }
+  .koch-prompt[hidden]{display:none}
+  .kp-tag{font-size:10px; letter-spacing:.1em; color:var(--green); font-weight:700; white-space:nowrap}
+  .kp-char{
+    display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:28px; padding:0 8px;
+    border-radius:7px; background:var(--tape-bg); border:1px solid var(--panel-edge); color:var(--ink);
+    font:700 18px ui-monospace,Consolas,monospace; box-shadow:var(--tape-inset); flex:0 0 auto;
+  }
+  .kp-hint{flex:1 1 auto; min-width:0; font-size:11px; color:var(--dim); line-height:1.45}
+  .kp-hint.ok{color:var(--green)}
+  .kp-hint.bad{color:var(--red)}
+  .koch-prompt .mini{flex:0 0 auto; font-size:10px; padding:3px 8px}
+  @media (max-width:1079px), (max-height:559px){
+    .manual{height:90vh}
+  }
+  @media (max-width:700px){
+    .manual{height:94vh; border-radius:16px}
+    .manual-head{padding:10px 12px 6px}
+    .manual-title{font-size:13px; letter-spacing:.14em}
+    .manual-title .en{display:none}
+    .manual-tabs{padding:0 10px 8px}
+    .manual-body{padding:10px 12px 18px}
+    .m-two{grid-template-columns:1fr}
+    .m-grid{grid-template-columns:1fr}
+    .m-card{padding:10px 11px}
+    .m-table th, .m-table td{padding:5px 6px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001s !important; transition-duration:.001s !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 电码板 ================= -->
+  <main class="board" id="board">
+    <div class="screw screw-tr"></div>
+
+    <header class="top">
+      <h1>MORSE&nbsp;CODE</h1>
+      <div class="ctrl">
+        <div class="txrx-seg" id="txrxSeg" role="group" aria-label="发送 / 接收模式">
+          <button class="txrx-btn on" type="button" data-txrx="send" aria-pressed="true">发送</button>
+          <button class="txrx-btn" type="button" data-txrx="recv" aria-pressed="false">接收</button>
+        </div>
+        <div class="speed" title="CW 发报 / 试听 / 听抄速率（WPM，词/分钟；不设上下限，可直接输入）">
+          <span>速率</span>
+          <div class="stepper speed-step">
+            <button class="step-btn" id="wpmMinus" type="button" aria-label="降低速率">−</button>
+            <input id="wpm" class="num-input" type="number" min="1" step="1" value="8" inputmode="numeric" aria-label="发报速率（WPM）">
+            <span class="num-unit">WPM</span>
+            <button class="step-btn" id="wpmPlus" type="button" aria-label="提高速率">+</button>
+          </div>
+        </div>
+        <button id="modeBtn" class="chip" type="button" title="切换 单键（空格 / 回车按住）/ 双桨（左桨 A/←，右桨 D/→，可同按捏发）">⌨ 单键</button>
+        <button id="manualBtn" class="chip" type="button" title="通联教程、Q 码与缩写、Koch 训练">📖 手册</button>
+        <button id="themeBtn" class="chip" type="button">☀ 日间</button>
+        <div class="pop-wrap">
+          <button id="soundBtn" class="chip" type="button" aria-expanded="false" aria-controls="audioPanel" title="电报声音：音量与音调不设上下限，可直接输入">♪ 声音 开</button>
+          <div class="audio-panel" id="audioPanel" hidden role="dialog" aria-label="电报声音设置">
+            <div class="audio-row">
+              <span class="audio-lbl">开关</span>
+              <button id="soundSwitch" class="mini on" type="button">开</button>
+              <span style="flex:1"></span>
+              <button id="testToneBtn" class="mini" type="button">试听</button>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">音量</span>
+              <div class="stepper audio-step">
+                <button class="step-btn" id="volMinus" type="button" aria-label="降低音量">−</button>
+                <input id="volNum" class="num-input" type="number" min="0" step="1" value="60" inputmode="numeric" aria-label="电报音量（不设上限，可直接输入）">
+                <span class="num-unit">%</span>
+                <button class="step-btn" id="volPlus" type="button" aria-label="提高音量">+</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">音调</span>
+              <div class="stepper audio-step">
+                <button class="step-btn" id="pitchMinus" type="button" aria-label="降低音调">−</button>
+                <input id="pitchNum" class="num-input" type="number" min="1" step="10" value="640" inputmode="numeric" aria-label="电报音调 Hz（不设上下限，可直接输入）">
+                <span class="num-unit">Hz</span>
+                <button class="step-btn" id="pitchPlus" type="button" aria-label="提高音调">+</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">波形</span>
+              <div class="wave-seg" role="group" aria-label="电键音波形">
+                <button class="mini on" type="button" data-wave="square">方波</button>
+                <button class="mini" type="button" data-wave="sine">正弦</button>
+                <button class="mini" type="button" data-wave="triangle">三角</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">方案</span>
+              <div class="wave-seg" id="presetSeg" role="group" aria-label="声音默认方案">
+                <button class="mini" type="button" data-preset="classic">经典</button>
+                <button class="mini" type="button" data-preset="clear">清脆</button>
+                <button class="mini" type="button" data-preset="soft">柔和</button>
+                <button class="mini" type="button" data-preset="retro">老台</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button id="tapeBtn" class="chip" type="button" aria-expanded="false" aria-controls="tapePanel">▤ 带设置</button>
+          <div class="audio-panel tape-panel" id="tapePanel" hidden role="dialog" aria-label="点划记录带设置">
+            <div class="audio-row">
+              <span class="audio-lbl">一行</span>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-tape="width" data-dir="-1" aria-label="减少一行字数">−</button>
+                <input id="tapeWidthNum" class="num-input" type="number" min="1" step="1" value="6" inputmode="numeric" aria-label="一行记录总长度（字数）">
+                <span class="num-unit">字</span>
+                <button class="step-btn" type="button" data-tape="width" data-dir="1" aria-label="增加一行字数">+</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">粗细</span>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-tape="thick" data-dir="-1" aria-label="减少粗细">−</button>
+                <input id="tapeThickNum" class="num-input" type="number" min="8" step="1" value="86" inputmode="numeric" aria-label="记录带每行粗细（px）">
+                <span class="num-unit">px</span>
+                <button class="step-btn" type="button" data-tape="thick" data-dir="1" aria-label="增加粗细">+</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">行数</span>
+              <div class="stepper">
+                <button class="step-btn" type="button" data-tape="rows" data-dir="-1" aria-label="减少行数">−</button>
+                <input id="tapeRowsNum" class="num-input" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="记录带行数">
+                <span class="num-unit">行</span>
+                <button class="step-btn" type="button" data-tape="rows" data-dir="1" aria-label="增加行数">+</button>
+              </div>
+            </div>
+            <div class="audio-row tape-reset-row">
+              <button class="mini" id="tapeResetBtn" type="button" title="还原为：一行 6 字 · 粗细 86px · 1 行">还原默认</button>
+            </div>
+            <div class="tape-note" id="tapeNote">一行 6 字 · 粗细 86px · 1 行 · 共 86px</div>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button id="ctrlToggleBtn" class="chip" type="button" aria-expanded="false" aria-controls="hidePanel" title="分别选择隐藏 / 显示：左图、右栏、记录带">👁 隐藏控件</button>
+          <div class="audio-panel hide-panel" id="hidePanel" hidden role="dialog" aria-label="选择隐藏或显示的区域">
+            <div class="audio-row">
+              <span class="audio-lbl">左图</span>
+              <div class="wave-seg hide-state" data-hide="diagram">
+                <button class="mini on" type="button" data-hide-val="show">显示</button>
+                <button class="mini" type="button" data-hide-val="hide">隐藏</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">右栏</span>
+              <div class="wave-seg hide-state" data-hide="panels">
+                <button class="mini on" type="button" data-hide-val="show">显示</button>
+                <button class="mini" type="button" data-hide-val="hide">隐藏</button>
+              </div>
+            </div>
+            <div class="audio-row">
+              <span class="audio-lbl">记录带</span>
+              <div class="wave-seg hide-state" data-hide="tape">
+                <button class="mini on" type="button" data-hide-val="show">显示</button>
+                <button class="mini" type="button" data-hide-val="hide">隐藏</button>
+              </div>
+            </div>
+            <div class="tape-note">左图 = 电码树 / 数字链 / 符号链 / 全部；右栏 = 当前输入 + 已解码（接收模式下为听抄面板）</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tape-wrap">
+      <div class="tape-head">
+        <span>点划记录<span class="en">KEY TAPE</span></span>
+        <span id="tapeMeta"></span>
+      </div>
+      <div class="tape-scroll" id="tapeScroll">
+        <div class="tape" id="tape" aria-label="点划记录带：持续滚动的时间带，上轨绿色点为点、下轨绿色长条为划，蓝线为当前时间，红线为下一字母起点">
+          <div class="tape-grid" id="tapeGrid" aria-hidden="true"></div>
+          <div id="tapeRows"></div>
+          <div class="playhead" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="left-col">
+        <div class="view-bar">
+          <div class="view-tabs" id="viewTabs" role="tablist" aria-label="字符视图">
+            <button class="vtab on" type="button" data-view="letters" role="tab" aria-selected="true">字母</button>
+            <button class="vtab" type="button" data-view="digits" role="tab" aria-selected="false">数字链</button>
+            <button class="vtab" type="button" data-view="symbols" role="tab" aria-selected="false">符号表</button>
+            <button class="vtab" type="button" data-view="all" role="tab" aria-selected="false">全部一起</button>
+          </div>
+          <button id="kochTabBtn" class="koch-tab" type="button" title="Koch 训练：听抄 + 发报；点开 Koch 面板">Koch 训练</button>
+        </div>
+        <div class="tree-wrap" id="treeWrap">
+          <div class="view view-letters on" data-view="letters">
+            <svg id="tree" viewBox="50 12 920 548" role="img" aria-label="摩尔斯电码树：顶部横轴 O-M-T-轴心-E-I-S-H 与各列分支"></svg>
+          </div>
+          <div class="view view-digits" data-view="digits">
+            <svg id="digitChart" class="dchart" viewBox="0 0 920 548" role="img" aria-label="数字链表图：数字 0–9 的摩尔斯电码，点一下可试听"></svg>
+          </div>
+          <div class="view view-symbols" data-view="symbols">
+            <svg id="symChart" class="dchart schart" viewBox="0 0 920 548" role="img" aria-label="符号链表：17 个常用标点的摩尔斯电码，点一下可试听"></svg>
+          </div>
+          <div class="view view-all" data-view="all">
+            <div class="all-wrap" id="allWrap" aria-label="全部字符表：字母、数字、符号三组，点一下可试听"></div>
+          </div>
+          <div class="view view-koch" data-view="koch">
+            <div class="koch-view">
+              <div class="kv-card">
+                <div class="kv-head">
+                  <div class="kv-title-wrap"><h2>Koch 训练</h2><span class="en" id="kochSetEn">KOCH · 字母 26</span></div>
+                  <button class="kv-help-btn" id="kochHelpBtn" type="button" aria-expanded="false" aria-controls="kochHelp">? 玩法帮助</button>
+                </div>
+                <div class="kv-big">
+                  <span class="kv-char" id="kvChar">·</span>
+                  <div class="kv-desc" id="kvDesc">发送模式 = 发报训练，接收模式 = 听抄训练；字符集跟着左侧视图走。</div>
+                </div>
+                <div class="koch-top">
+                  <div class="koch-info">已学 <b id="kochLearned">2</b> / <b id="kochTotals">26</b> 个字符</div>
+                  <div class="koch-info" id="kochNow"></div>
+                </div>
+                <div class="koch-progress"><i id="kochBar"></i></div>
+                <div class="koch-info" id="kochCondition"></div>
+                <div class="koch-chars" id="kochChars"></div>
+                <div class="koch-info" id="kochSession"></div>
+                <div class="koch-top"><div class="koch-info" id="kochLevel"></div></div>
+                <div class="koch-top" style="justify-content:flex-start">
+                  <button class="koch-btn" id="kochStartBtn" type="button">开始训练</button>
+                  <button class="koch-btn ghost" id="kochResetBtn" type="button">重置进度</button>
+                </div>
+                <div class="koch-info" id="kochExitHint">再点一次右上角「Koch 训练」= 退出训练（进度保留）</div>
+                <div class="koch-msg" id="kochMsg"></div>
+              </div>
+              <div class="kv-card kv-help" id="kochHelp" hidden>
+                <div class="kv-head">
+                  <div class="kv-title-wrap"><h3 class="kv-title" style="margin:0">玩法 · HOW TO</h3><span class="en">帮助 · HELP</span></div>
+                  <button class="kv-help-btn" id="kochHelpClose" type="button">✕ 收起帮助</button>
+                </div>
+                <ol>
+                  <li><b>不用选听还是发：</b>Koch 跟着顶部「发送 / 接收」走 —— 发送模式 = 发报训练，接收模式 = 听抄训练；每次点开「Koch 训练」会按当前模式直接开始。字符集也跟着左侧视图走：字母 = 26 个字母，数字链 = 0–9，符号表 = 17 个符号，全部一起 = 53 个字符；各视图的进度分开保存。</li>
+                  <li><b>退出训练：</b>再点一次右上角的「Koch 训练」按钮（进度保留）。答错会在面板里红字提示正确答案与点划，并响一声提示音。</li>
+                  <li><b>听抄训练（接收）</b>：只从已学字母随机出题并自动播放；听到什么写进右侧输入框，回车核对。</li>
+                  <li><b>发报训练（发送）</b>：右侧「当前输入」上方显示目标字母；用空格 / 回车直键或 A / ←、D / → 双桨把它发出来，发完自动换下一个。</li>
+                  <li>听抄或发报每答一个都算一题：本关答满 <b>20 题</b> 且正确率 <b>≥ 90%</b> 自动解锁下一个新字符；不达标继续练本关。字符旁「对 / 总」绿色稳、红色弱；进度自动存本机，可点「重置进度」。</li>
+                </ol>
+                <h3 class="kv-title" style="margin-top:10px">各视图顺序（进度独立，前 2 个起步）</h3>
+                <div class="koch-order">字母（26）：K M → R → S → U → A → P → T → L → O → W → I → N → J → E → F → Y → V → G → Q → Z → H → B → C → D → X<br>数字（10）：0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9<br>符号（17）：. → , → ? → ! → / → ( → ) → &amp; → : → ; → = → + → - → _ → " → ' → @<br>全部一起（53）：字母 → 数字 → 符号，按上面的顺序依次解锁</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section class="dash">
+      <div class="panel input-panel">
+        <div class="label"><span>当前输入<span class="en">INPUT</span></span></div>
+        <div class="koch-prompt" id="kochPrompt" hidden>
+          <span class="kp-tag">Koch 发报</span>
+          <span class="kp-char" id="kochTarget">K</span>
+          <span class="kp-hint" id="kochPromptHint">按电键发出这个字符</span>
+        </div>
+        <div class="symbols">
+          <span class="sym-row" id="symRow" aria-label="当前输入点划位置"></span>
+          <span class="cur-letter" id="curLetter" aria-hidden="true">?</span>
+        </div>
+        <div class="hold-row">
+          <div class="hold-meter" id="holdMeter">
+            <div class="hold-fill" id="holdFill"></div>
+            <div class="hold-mark" title="长按阈值"></div>
+          </div>
+          <span class="hold-note" id="holdNote">短按 <b>·</b> &lt;300ms　长按 <b>—</b> ≥300ms</span>
+        </div>
+        <div class="err" id="err">这组点划没有对应字符</div>
+      </div>
+
+      <div class="panel">
+        <div class="label">
+          <span>已解码<span class="en">OUTPUT</span></span>
+          <span class="actions">
+            <button id="undoBtn" type="button" title="删除已解码的最后一个字符（任意视图快速连打 6 个点也可撤回）">撤回</button>
+            <button id="copyBtn" type="button">复制</button>
+            <button id="clearBtn" type="button">清空</button>
+          </span>
+        </div>
+        <div class="out" id="out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel recv-panel" id="recvPanel" aria-label="接收听抄">
+      <div class="rx-head"><span>接收听抄<span class="en">COPY · RX</span></span><span class="rx-stats" id="rxStats">第 1 题 · 对 0 / 已答 0</span></div>
+      <div class="rx-hear">
+        <button class="rx-play" id="rxPlay" type="button">▶ 再听一遍</button>
+        <span class="rx-hint" id="rxHint">听声音，直接输入听到的字符：输入即自动核对并进入下一题；空格重听。</span>
+      </div>
+      <div class="rx-answer">
+        <input id="rxInput" class="rx-input" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="听到什么？在这里输入抄录" aria-label="抄录听到的字符">
+      </div>
+      <div class="rx-actions">
+        <button class="rx-key" id="rxCheck" type="button">核对</button>
+        <button class="rx-key primary" id="rxNext" type="button">下一题</button>
+      </div>
+      <div class="rx-result" id="rxResult" aria-live="polite"></div>
+    </section>
+
+    <div class="keyrow">
+      <div class="paddles" id="paddles" role="group" aria-label="双桨电键">
+        <button class="paddle paddle-dot" id="dotPaddle" type="button" aria-label="点桨：按住连续发点">
+          <span class="p-sign">·</span><span class="p-name">点桨</span><span class="p-key">A / ←</span>
+        </button>
+        <button class="paddle paddle-dash" id="dashPaddle" type="button" aria-label="划桨：按住连续发划">
+          <span class="p-sign">—</span><span class="p-name">划桨</span><span class="p-key">D / →</span>
+        </button>
+      </div>
+      <div class="iambic-row" id="iambicRow" role="group" aria-label="iambic 捏发模式">
+        <span class="iambic-lbl">iambic</span>
+        <div class="iambic-seg">
+          <button class="mini on" type="button" data-iambic="a" title="iambic A：两桨同按交替，松手后当前元素发完即停">A · 松手即停</button>
+          <button class="mini" type="button" data-iambic="b" title="iambic B：两桨同按交替，松手后再补一个对侧元素">B · 补一拍</button>
+        </div>
+      </div>
+      <div class="keycap" id="pad" role="button" tabindex="0" aria-label="按住发报：短按是点，长按是划">
+        <span class="k-main">按住这里　空格 / 回车</span>
+        <span class="k-sub">鼠标 / 触屏按住，按长短判定 · 记录带实时变长</span>
+      </div>
+    </div>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<!-- ================= 通联手册 / Q 码 / Koch 训练 ================= -->
+<div class="manual-overlay" id="manualOverlay" hidden>
+  <div class="manual" role="dialog" aria-modal="true" aria-label="摩尔斯通联手册与 Koch 训练">
+    <div class="manual-head">
+      <div class="manual-title">通联手册<span class="en">CW FIELD MANUAL</span></div>
+      <button class="mini manual-close" id="manualClose" type="button">关闭 ✕</button>
+    </div>
+    <div class="manual-tabs" role="tablist" aria-label="手册分类">
+      <button class="vtab on" type="button" role="tab" data-mtab="qso" aria-selected="true">通联教程</button>
+      <button class="vtab" type="button" role="tab" data-mtab="codes" aria-selected="false">Q 码 / 缩写</button>
+    </div>
+    <div class="manual-body">
+      <section class="mpane on" data-mpane="qso">
+        <p class="m-intro">从调准频率、找侧音，到一次完整 QSO、没听清怎么问、日志怎么记、比赛怎么交换 —— 照着练就行。例句里的 <span class="m-key">BG7XXX</span> 换成你自己的呼号。</p>
+        <div class="m-grid">
+          <div class="m-card">
+            <h3>① 调准频率</h3>
+            <ul>
+              <li>CW 是等幅报，听感是“音调”；把接收频率调到对方信号的音调与自己的<b>侧音</b>一致（零拍）。</li>
+              <li>先开侧音监听（<span class="m-key">SPOT</span>），再慢拧主调谐，直到对方信号与侧音“合成一个音”。</li>
+              <li>常用频段（MHz，仅作参考，以当地法规为准）：<br>80m <span class="m-key">3.500–3.570</span> · 40m <span class="m-key">7.000–7.040</span> · 20m <span class="m-key">14.000–14.070</span> · 15m <span class="m-key">21.000–21.070</span>。</li>
+              <li>发报前先听 2–3 秒，确认频点没人；通联中换频用 <span class="m-key">QSY</span>，先用 <span class="m-key">QRL?</span> 问频点是否有人。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>② 找侧音 · 零拍</h3>
+            <ul>
+              <li><b>侧音（sidetone）</b>是你按电键时自己听到的监听音，常用 600–700 Hz；本页「♪ 声音」里可调音调与方案。</li>
+              <li><b>零拍法：</b>调 VFO 让对方的信号音高 = 你的侧音音高，此时最容易抄收。</li>
+              <li>听不清别急着喊：收窄滤波带宽、调低音量、请对方降速 <span class="m-key">PSE QRS</span>。</li>
+              <li>每次换频 / 换台都重新对一次侧音；发报前确认没有压住别人的信号。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>③ 一次完整通联（QSO）</h3>
+            <p>主叫 CQ：</p>
+            <div class="m-say">CQ CQ CQ DE <b>BG7XXX</b> BG7XXX BG7XXX PSE K</div>
+            <p>对方应答（对方呼号在前，DE 后是自己）：</p>
+            <div class="m-say">BG7XXX DE <b>BG1ABC</b> BG1ABC K</div>
+            <p>你回应并交换报告：</p>
+            <div class="m-say">BG1ABC DE <b>BG7XXX</b> R UR 599 599 NAME LI QTH BEIJING K</div>
+            <p>对方确认、告别：</p>
+            <div class="m-say">R TNX FER RPT UR 599 599 73 ES GL SK</div>
+            <p>你收尾：</p>
+            <div class="m-say">73 SK</div>
+            <ul>
+              <li>RST 报三遍更稳（<span class="m-key">599 599 599</span>）；<span class="m-key">K</span> = 请回答，<span class="m-key">KN</span> = 只请指定对方回答。</li>
+              <li><span class="m-key">DE</span> 前面是对方呼号，后面是自己呼号；每次只让一方发。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>④ 没听清 · 礼貌请求重复</h3>
+            <ul>
+              <li>完全没听清 / 不确定：发单个 <span class="m-key">?</span>，对方通常会重发；更客气用 <span class="m-key">PSE RPT</span>。</li>
+              <li>请重发上一段：<span class="m-key">AGN</span> 或 <span class="m-key">PSE AGN</span>（again）。</li>
+              <li>只差呼号：<span class="m-key">PSE RPT CALL</span>，或直接 <span class="m-key">QRZ?</span>（谁在呼我）。</li>
+              <li>只差信号报告：<span class="m-key">RPT RST PSE</span>；对方太快：<span class="m-key">PSE QRS</span>。</li>
+              <li>自己重发：先发 <span class="m-key">R</span>，再把内容重复一遍，别急着换话题。</li>
+              <li>三句礼貌词：<span class="m-key">PSE</span> 请 · <span class="m-key">TNX</span> 谢 · <span class="m-key">73</span> 祝好。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>⑤ 信号报告 RST</h3>
+            <p>R = 可读性 1–5，S = 信号强度 1–9，T = 音调 1–9（CW 通常是 9）。</p>
+            <table class="m-table">
+              <thead><tr><th>项</th><th>含义</th><th>例子</th></tr></thead>
+              <tbody>
+                <tr><td class="k">R</td><td>可读性 1–5</td><td>5 完全清晰 · 3 勉强 · 1 无法抄收</td></tr>
+                <tr><td class="k">S</td><td>信号强度 1–9</td><td>9 极强 · 5 中等 · 1 微弱</td></tr>
+                <tr><td class="k">T</td><td>音调 1–9</td><td>9 纯正 · 5 有交流声 · 1 很粗</td></tr>
+              </tbody>
+            </table>
+            <p>报法：<span class="m-key">599</span> 最好 · <span class="m-key">579</span> 常见 · <span class="m-key">559</span> 弱信号；每个数字依次发出，需重复时连报三遍。</p>
+          </div>
+          <div class="m-card">
+            <h3>⑥ 电台日志（Log）</h3>
+            <table class="m-table">
+              <thead><tr><th>日期 UTC</th><th>UTC 时间</th><th>频率</th><th>模式</th><th>我方呼号</th><th>对方呼号</th><th>发 RST</th><th>收 RST</th></tr></thead>
+              <tbody>
+                <tr><td>2026-12-26</td><td>03:20</td><td>7.023 MHz</td><td>CW</td><td>BG7XXX</td><td>BG1ABC</td><td>599</td><td>579</td></tr>
+                <tr><td>2026-12-26</td><td>03:42</td><td>14.023 MHz</td><td>CW</td><td>BG7XXX</td><td>JA1XYZ</td><td>559</td><td>559</td></tr>
+              </tbody>
+            </table>
+            <ul>
+              <li>时间统一记 <b>UTC</b>（= 北京时间 − 8 小时）；跨日按 UTC 记日期。</li>
+              <li>必填字段：日期、UTC 时间、频率、模式、双方呼号、双方 RST；备注可加 QTH / 姓名 / 设备 / 是否换卡 QSL。</li>
+              <li>通联结束立刻记；比赛结束按主办方要求提交日志（CABRILLO / ADIF）。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>⑦ 比赛（Contest）固定格式</h3>
+            <p>主叫：</p>
+            <div class="m-say">CQ TEST <b>BG7XXX</b> BG7XXX TEST</div>
+            <p>被叫应答只报自己呼号：</p>
+            <div class="m-say">BG1ABC</div>
+            <p>主叫交换：呼号 + 599 + 分区 / 序号：</p>
+            <div class="m-say">BG1ABC 599 24</div>
+            <p>被叫确认并道谢：</p>
+            <div class="m-say">R 599 24 TU</div>
+            <p>主叫立即继续喊下一台：</p>
+            <div class="m-say">TU <b>BG7XXX</b> TEST</div>
+            <ul>
+              <li>比赛少寒暄：不报姓名 / QTH，只交换规则要求的字段（CQ WW 交换 CQ 分区，WPX 交换序号等）。</li>
+              <li><span class="m-key">TEST</span> 表明是比赛；听不清可发 <span class="m-key">AGN</span> 或 <span class="m-key">?</span>；主叫重呼可用 <span class="m-key">QRZ?</span>。</li>
+              <li>每个 QSO 记进日志：UTC、频率、双方呼号、双方交换项，避免重复通联同一台。</li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <h3>⑧ 通联礼节 &amp; 60 秒速记</h3>
+            <ul>
+              <li><span class="m-key">DE</span> 来自 · <span class="m-key">K</span> 请回答 · <span class="m-key">KN</span> 只许指定台回答 · <span class="m-key">AR</span> 本段结束 · <span class="m-key">BK</span> 打断插入 · <span class="m-key">SK</span> 通联结束。</li>
+              <li><span class="m-key">73</span> 祝好 · <span class="m-key">88</span> 爱与吻 · <span class="m-key">FB</span> 很好 · <span class="m-key">HI</span> 笑 · <span class="m-key">GL</span> 好运。</li>
+              <li><span class="m-key">QRL?</span> 有人用这频点吗 · <span class="m-key">QRM</span> 干扰 · <span class="m-key">QSB</span> 衰落 · <span class="m-key">QRP</span> 小功率 · <span class="m-key">QSY</span> 换频。</li>
+              <li><b>打错了：</b>任意视图快速连打 <span class="m-key">6 个点（......）</span> = 撤回上一个字符，等同「撤回」按钮。</li>
+            </ul>
+            <p><b>60 秒速记：</b>听 → 对呼号 → 报 599 → 73 SK → 写日志；没听清就 <span class="m-key">?</span> / <span class="m-key">AGN</span>，不丢人。</p>
+          </div>
+        </div>
+      </section>
+      <section class="mpane" data-mpane="codes">
+        <p class="m-intro">贴墙速查：左边 Q 码，右边通联常用缩写。输入关键字（如 确认、QSL、73、AGN、频率）可过滤。</p>
+        <input id="codeSearch" class="m-search" type="search" placeholder="搜索：QSL、73、AGN、确认、频率…" autocomplete="off" aria-label="搜索 Q 码与缩写">
+        <div class="m-two">
+          <div>
+            <h4 class="m-sec-h">Q 码 · Q-CODES</h4>
+            <table class="m-table">
+              <thead><tr><th>Q 码</th><th>中文</th><th>英文 / 用法</th></tr></thead>
+              <tbody id="qcodeTable">
+                <tr><td class="k">QRA</td><td>电台名称</td><td class="en">name of station</td></tr>
+                <tr><td class="k">QRG</td><td>准确频率</td><td class="en">frequency</td></tr>
+                <tr><td class="k">QRK</td><td>信号可辨度</td><td class="en">readability</td></tr>
+                <tr><td class="k">QRL</td><td>频点占用 / 请勿干扰</td><td class="en">busy</td></tr>
+                <tr><td class="k">QRM</td><td>人为干扰</td><td class="en">man-made interference</td></tr>
+                <tr><td class="k">QRN</td><td>天电 / 自然干扰</td><td class="en">natural interference</td></tr>
+                <tr><td class="k">QRO</td><td>增大功率</td><td class="en">increase power</td></tr>
+                <tr><td class="k">QRP</td><td>减小功率 / 小功率</td><td class="en">low power</td></tr>
+                <tr><td class="k">QRQ</td><td>加快发速</td><td class="en">send faster</td></tr>
+                <tr><td class="k">QRS</td><td>放慢发速</td><td class="en">send slower</td></tr>
+                <tr><td class="k">QRT</td><td>停止发信 / 关机</td><td class="en">stop sending</td></tr>
+                <tr><td class="k">QRU</td><td>没有更多消息</td><td class="en">nothing more</td></tr>
+                <tr><td class="k">QRV</td><td>准备就绪</td><td class="en">ready</td></tr>
+                <tr><td class="k">QRX</td><td>请稍等 / 稍后再呼</td><td class="en">wait</td></tr>
+                <tr><td class="k">QRZ</td><td>谁在呼叫我</td><td class="en">who is calling me</td></tr>
+                <tr><td class="k">QSB</td><td>信号衰落</td><td class="en">fading</td></tr>
+                <tr><td class="k">QSK</td><td>可听间插 / 打断</td><td class="en">break-in</td></tr>
+                <tr><td class="k">QSL</td><td>确认收妥 / 交换卡片</td><td class="en">acknowledged / card</td></tr>
+                <tr><td class="k">QSO</td><td>通联</td><td class="en">contact</td></tr>
+                <tr><td class="k">QSY</td><td>改频</td><td class="en">change frequency</td></tr>
+                <tr><td class="k">QTH</td><td>电台位置</td><td class="en">location</td></tr>
+                <tr><td class="k">QTR</td><td>协调世界时 UTC</td><td class="en">UTC time</td></tr>
+                <tr><td class="k">QSP</td><td>转达消息</td><td class="en">relay</td></tr>
+                <tr><td class="k">QSX</td><td>在指定频率守听</td><td class="en">listening</td></tr>
+                <tr><td class="k">QST</td><td>广播通知</td><td class="en">bulletin</td></tr>
+                <tr><td class="k">QUA</td><td>关于</td><td class="en">about</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4 class="m-sec-h">缩写 · ABBREVIATIONS</h4>
+            <table class="m-table">
+              <thead><tr><th>缩写</th><th>中文</th><th>英文 / 用法</th></tr></thead>
+              <tbody id="abbrTable">
+                <tr><td class="k">CQ</td><td>呼叫任意电台</td><td class="en">calling any station</td></tr>
+                <tr><td class="k">DE</td><td>来自（呼号之间的分隔）</td><td class="en">from</td></tr>
+                <tr><td class="k">K</td><td>请回答（任何人可回）</td><td class="en">go ahead</td></tr>
+                <tr><td class="k">KN</td><td>只请指定对方回答</td><td class="en">go only</td></tr>
+                <tr><td class="k">AR</td><td>本段结束</td><td class="en">end of message</td></tr>
+                <tr><td class="k">SK</td><td>通联结束</td><td class="en">end of contact</td></tr>
+                <tr><td class="k">BK</td><td>插入 / 打断</td><td class="en">break</td></tr>
+                <tr><td class="k">R</td><td>收到</td><td class="en">received</td></tr>
+                <tr><td class="k">RR</td><td>完全收到</td><td class="en">roger roger</td></tr>
+                <tr><td class="k">73</td><td>祝好 / 敬意</td><td class="en">best regards</td></tr>
+                <tr><td class="k">88</td><td>爱与吻</td><td class="en">love and kisses</td></tr>
+                <tr><td class="k">OM</td><td>老友 / 男性</td><td class="en">old man</td></tr>
+                <tr><td class="k">YL</td><td>女士</td><td class="en">young lady</td></tr>
+                <tr><td class="k">XYL</td><td>夫人 / 妻子</td><td class="en">wife</td></tr>
+                <tr><td class="k">FB</td><td>很好</td><td class="en">fine business</td></tr>
+                <tr><td class="k">HI</td><td>笑（CW 笑声）</td><td class="en">laugh</td></tr>
+                <tr><td class="k">ES</td><td>和</td><td class="en">and</td></tr>
+                <tr><td class="k">AGN</td><td>再来一次</td><td class="en">again</td></tr>
+                <tr><td class="k">PSE</td><td>请</td><td class="en">please</td></tr>
+                <tr><td class="k">TNX / TKS</td><td>谢谢</td><td class="en">thanks</td></tr>
+                <tr><td class="k">RPT</td><td>重复</td><td class="en">repeat</td></tr>
+                <tr><td class="k">RST</td><td>信号报告</td><td class="en">readability-strength-tone</td></tr>
+                <tr><td class="k">UR</td><td>你的 / 你是</td><td class="en">your / you are</td></tr>
+                <tr><td class="k">MY</td><td>我的</td><td class="en">my</td></tr>
+                <tr><td class="k">NAME</td><td>姓名</td><td class="en">name</td></tr>
+                <tr><td class="k">WX</td><td>天气</td><td class="en">weather</td></tr>
+                <tr><td class="k">RIG</td><td>电台设备</td><td class="en">equipment</td></tr>
+                <tr><td class="k">ANT</td><td>天线</td><td class="en">antenna</td></tr>
+                <tr><td class="k">PWR</td><td>功率</td><td class="en">power</td></tr>
+                <tr><td class="k">GL</td><td>好运</td><td class="en">good luck</td></tr>
+                <tr><td class="k">GB</td><td>再见</td><td class="en">goodbye</td></tr>
+                <tr><td class="k">GUD</td><td>好</td><td class="en">good</td></tr>
+                <tr><td class="k">ABT</td><td>关于</td><td class="en">about</td></tr>
+                <tr><td class="k">CFM</td><td>确认</td><td class="en">confirm</td></tr>
+                <tr><td class="k">DX</td><td>远距离 / 稀有电台</td><td class="en">distance / rare DX</td></tr>
+                <tr><td class="k">WKD</td><td>已通联</td><td class="en">worked</td></tr>
+                <tr><td class="k">TEST</td><td>比赛</td><td class="en">contest</td></tr>
+                <tr><td class="k">TU</td><td>谢谢</td><td class="en">thank you</td></tr>
+                <tr><td class="k">EXCH</td><td>交换项（比赛）</td><td class="en">exchange</td></tr>
+                <tr><td class="k">NR</td><td>序号 / 号码</td><td class="en">number</td></tr>
+                <tr><td class="k">VY</td><td>很</td><td class="en">very</td></tr>
+                <tr><td class="k">FREQ</td><td>频率</td><td class="en">frequency</td></tr>
+                <tr><td class="k">UP / DWN</td><td>向上 / 向下调频</td><td class="en">up / down</td></tr>
+                <tr><td class="k">CALL</td><td>呼号</td><td class="en">callsign</td></tr>
+                <tr><td class="k">HR</td><td>这里</td><td class="en">here</td></tr>
+                <tr><td class="k">HW</td><td>怎样</td><td class="en">how</td></tr>
+                <tr><td class="k">OP</td><td>操作员</td><td class="en">operator</td></tr>
+                <tr><td class="k">RX / TX</td><td>接收 / 发射</td><td class="en">receiver / transmitter</td></tr>
+                <tr><td class="k">SRI</td><td>抱歉</td><td class="en">sorry</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="m-empty" id="codeEmpty" hidden>没有匹配的 Q 码或缩写，换个关键词试试。</div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 摩尔斯数据 ================= */
+  var CODES = {
+    "E":".",  "T":"-",
+    "I":"..", "A":".-", "N":"-.", "M":"--",
+    "S":"...","U":"..-","R":".-.","W":".--","D":"-..","K":"-.-","G":"--.","O":"---",
+    "H":"....","V":"...-","F":"..-.","L":".-..","P":".--.","J":".---","B":"-...","X":"-..-","C":"-.-.","Y":"-.--","Z":"--..","Q":"--.-"
+  };
+  // 数字 0–9（每个 5 个单元）
+  var DIGIT_CODES = {
+    "0":"-----", "1":".----", "2":"..---", "3":"...--", "4":"....-",
+    "5":".....", "6":"-....", "7":"--...", "8":"---..", "9":"----."
+  };
+  // 常用标点/符号（与 CQ73 参考表一致的 17 个）
+  var SYMBOL_CODES = {
+    ".":".-.-.-", ",":"--..--", "?":"..--..", "!":"-.-.--", "/":"-..-.",
+    "(":"-.--.", ")":"-.--.-", "&":".-...", ":":"---...", ";":"-.-.-.",
+    "=":"-...-", "+":".-.-.", "-":"-....-", "_":"..--.-", "\"":".-..-.",
+    "'":".----.", "@":".--.-."
+  };
+  var LETTER_LIST = Object.keys(CODES).sort().map(function(l){ return { ch: l, code: CODES[l], kind: "letter" }; });
+  var DIGIT_LIST = ["0","1","2","3","4","5","6","7","8","9"].map(function(d){ return { ch: d, code: DIGIT_CODES[d], kind: "digit" }; });
+  var SYMBOL_LIST = Object.keys(SYMBOL_CODES).map(function(c){ return { ch: c, code: SYMBOL_CODES[c], kind: "symbol" }; });
+  var ALL_LIST = LETTER_LIST.concat(DIGIT_LIST, SYMBOL_LIST);
+  // 解码用映射：电码 → 字符（按视图取允许的字符集）
+  var LETTER_BY_CODE = {};
+  Object.keys(CODES).forEach(function(l){ LETTER_BY_CODE[CODES[l]] = l; });
+  var DIGIT_BY_CODE = {};
+  Object.keys(DIGIT_CODES).forEach(function(d){ DIGIT_BY_CODE[DIGIT_CODES[d]] = d; });
+  var SYMBOL_BY_CODE = {};
+  Object.keys(SYMBOL_CODES).forEach(function(c){ SYMBOL_BY_CODE[SYMBOL_CODES[c]] = c; });
+  var ALL_CODES = {};
+  ALL_LIST.forEach(function(it){ ALL_CODES[it.code] = it.ch; });
+
+  // 视图：字母 / 数字链 / 符号表 / 全部一起；同时决定当前可解码的字符集
+  var VIEW_MAP = { letters: LETTER_BY_CODE, digits: DIGIT_BY_CODE, symbols: SYMBOL_BY_CODE, all: ALL_CODES, koch: ALL_CODES };
+  var VIEW_MAXLEN = { letters: 4, digits: 5, symbols: 6, all: 6, koch: 6 };
+  var DELETE_CODE = "......";                    // 任意视图：连续 6 个点 = 撤回（删除最后一个已解码字符）
+  var view = "letters";
+  try { var _sv = localStorage.getItem("morse-view"); if (_sv && VIEW_MAP[_sv]) view = _sv; } catch (e) {}
+  var lastChartView = "letters";                 // 进入 Koch 前所在的图表视图（决定 Koch 出哪套字符集）
+  try { var _lv = localStorage.getItem("morse-last-view"); if (_lv && _lv !== "koch" && VIEW_MAP[_lv]) lastChartView = _lv; } catch (e) {}
+  function viewMap(){ return VIEW_MAP[view]; }
+  function hasPrefix(code, map){
+    for (var c in map) if (c.indexOf(code) === 0) return true;
+    return false;
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  /* ================= DOM ================= */
+  var svg = document.getElementById("tree");
+  var wrap = document.getElementById("treeWrap");
+  var pad = document.getElementById("pad");
+  var symRow = document.getElementById("symRow");
+  var curLetter = document.getElementById("curLetter");
+  var digitChart = document.getElementById("digitChart");
+  var symChart = document.getElementById("symChart");
+  var allWrap = document.getElementById("allWrap");
+  var vtabs = [].slice.call(document.querySelectorAll("#viewTabs .vtab"));
+  var viewEls = {};
+  [].forEach.call(document.querySelectorAll(".tree-wrap .view"), function(v){ viewEls[v.getAttribute("data-view")] = v; });
+  var meter = document.getElementById("holdMeter");
+  var fill = document.getElementById("holdFill");
+  var errEl = document.getElementById("err");
+  var outEl = document.getElementById("out");
+  var soundBtn = document.getElementById("soundBtn");
+  var audioPanel = document.getElementById("audioPanel");
+  var soundSwitch = document.getElementById("soundSwitch");
+  var testToneBtn = document.getElementById("testToneBtn");
+  var volNum = document.getElementById("volNum");
+  var pitchNum = document.getElementById("pitchNum");
+  var volMinus = document.getElementById("volMinus");
+  var volPlus = document.getElementById("volPlus");
+  var pitchMinus = document.getElementById("pitchMinus");
+  var pitchPlus = document.getElementById("pitchPlus");
+  var waveBtns = [].slice.call(document.querySelectorAll(".wave-seg [data-wave]"));
+  var presetBtns = [].slice.call(document.querySelectorAll("#presetSeg [data-preset]"));
+  var copyBtn = document.getElementById("copyBtn");
+  var clearBtn = document.getElementById("clearBtn");
+  var undoBtn = document.getElementById("undoBtn");
+  var themeBtn = document.getElementById("themeBtn");
+  var wpmEl = document.getElementById("wpm");
+  var wpmMinus = document.getElementById("wpmMinus");
+  var wpmPlus = document.getElementById("wpmPlus");
+  var txrxBtns = [].slice.call(document.querySelectorAll("#txrxSeg .txrx-btn"));
+  var hidePanel = document.getElementById("hidePanel");
+  var hideSegs = [].slice.call(document.querySelectorAll("#hidePanel .hide-state"));
+  var rxPlayBtn = document.getElementById("rxPlay");
+  var rxInput = document.getElementById("rxInput");
+  var rxCheckBtn = document.getElementById("rxCheck");
+  var rxNextBtn = document.getElementById("rxNext");
+  var rxStats = document.getElementById("rxStats");
+  var rxResult = document.getElementById("rxResult");
+  var rxHint = document.getElementById("rxHint");
+  var tape = document.getElementById("tape");
+  var tapeRows = document.getElementById("tapeRows");
+  var tapeGrid = document.getElementById("tapeGrid");
+  var tapeMeta = document.getElementById("tapeMeta");
+  var tapeBtn = document.getElementById("tapeBtn");
+  var tapePanel = document.getElementById("tapePanel");
+  var tapeWidthNum = document.getElementById("tapeWidthNum");
+  var tapeThickNum = document.getElementById("tapeThickNum");
+  var tapeRowsNum = document.getElementById("tapeRowsNum");
+  var tapeResetBtn = document.getElementById("tapeResetBtn");
+  var tapeStepBtns = [].slice.call(document.querySelectorAll("#tapePanel .step-btn"));
+  var tapeNote = document.getElementById("tapeNote");
+  var ctrlToggleBtn = document.getElementById("ctrlToggleBtn");
+  var holdNote = document.getElementById("holdNote");
+  var modeBtn = document.getElementById("modeBtn");
+  var iambicBtns = [].slice.call(document.querySelectorAll("#iambicRow [data-iambic]"));
+  var dotPaddle = document.getElementById("dotPaddle");
+  var dashPaddle = document.getElementById("dashPaddle");
+
+  /* ================= 构建电码树（按照片构图） =================
+     顶部一条水平主轴：O — M — T — [发射灯] — E — I — S — H
+       （从灯往左是「划」链 T→M→O；往右是「点」链 E→I→S→H）
+     每个节点向下引出竖直主干；横臂/纵臂全部是直线段，没有拐弯走线。
+     以划结尾的字母 = 长方形 LED（横置 h / 竖置 v）；以点结尾 = 圆形灯珠 c。
+     字母标签写在 LED 外侧，如照片所示。
+  ============================================================ */
+  function mk(tag, attrs, parent){
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  var SHAPES = {
+    c: { hw: 18, hh: 18 },   // 圆形灯珠
+    h: { hw: 29, hh: 14 },   // 横置长方形
+    v: { hw: 13, hh: 22 }    // 竖置长方形
+  };
+  var ROOT = { x: 455, y: 110 };   // 顶轴上发射灯的接点
+
+  /* 规范网格：8 条竖列（列距 120），7 条横排（行距 70）
+     列：C0=95  C1=215  C2=335  [root=455]  C4=575  C5=695  C6=815  C7=935
+     行：R1=110 R2=180  R3=250  R4=320  R5=390  R6=460  R7=530           */
+  // l=字母  k=形状  x/y=中心  lab=标签方位
+  var NODES = [
+    { l: "O", x: 95,  y: 110, k: "h", lab: "top" },
+    { l: "M", x: 215, y: 110, k: "h", lab: "top" },
+    { l: "T", x: 335, y: 110, k: "h", lab: "top" },
+    { l: "E", x: 575, y: 110, k: "c", lab: "top" },
+    { l: "I", x: 695, y: 110, k: "c", lab: "top" },
+    { l: "S", x: 815, y: 110, k: "c", lab: "top" },
+    { l: "H", x: 935, y: 110, k: "c", lab: "top" },
+
+    { l: "Q", x: 95,  y: 180, k: "h", lab: "right" },
+    { l: "G", x: 215, y: 180, k: "c", lab: "right" },
+    { l: "U", x: 695, y: 180, k: "v", lab: "right" },
+    { l: "V", x: 815, y: 180, k: "v", lab: "right" },
+
+    { l: "Z", x: 215, y: 250, k: "c", lab: "right" },
+    { l: "F", x: 695, y: 250, k: "c", lab: "right" },
+
+    { l: "Y", x: 95,  y: 320, k: "h", lab: "right" },
+    { l: "K", x: 215, y: 320, k: "h", lab: "right" },
+    { l: "N", x: 335, y: 320, k: "c", lab: "right" },
+    { l: "A", x: 575, y: 320, k: "v", lab: "right" },
+    { l: "R", x: 695, y: 320, k: "c", lab: "right" },
+    { l: "L", x: 815, y: 320, k: "c", lab: "right" },
+
+    { l: "C", x: 215, y: 390, k: "c", lab: "right" },
+    { l: "W", x: 575, y: 390, k: "v", lab: "right" },
+    { l: "P", x: 695, y: 390, k: "c", lab: "right" },
+    { l: "X", x: 215, y: 460, k: "h", lab: "right" },
+    { l: "D", x: 335, y: 460, k: "c", lab: "right" },
+    { l: "J", x: 575, y: 460, k: "v", lab: "right" },
+    { l: "B", x: 335, y: 530, k: "c", lab: "right" }
+  ];
+
+  // 父子关系（= 电码前缀关系）：空串代表顶轴接点
+  var PARENT = {
+    T: "", E: "",
+    M: "T", O: "M", N: "T", G: "M", Q: "G", Z: "G",
+    K: "N", Y: "K", C: "K", D: "N", X: "D", B: "D",
+    I: "E", S: "I", H: "S", U: "I", F: "U", V: "S",
+    A: "E", R: "A", L: "R", W: "A", P: "W", J: "W"
+  };
+
+  var nodePos = {};
+  NODES.forEach(function(n){ nodePos[n.l] = n; });
+
+  // 顶部轴心：一枚黄色菱形标记（与灯珠/灯块同一套外框 + 内芯，不做灯造型）
+  var lampG = mk("g", { "class": "lamp" }, svg);
+  mk("rect", { "class": "lamp-shape", x: ROOT.x - 15, y: ROOT.y - 15, width: 30, height: 30, rx: 6,
+               transform: "rotate(45 " + ROOT.x + " " + ROOT.y + ")" }, lampG);
+  mk("rect", { "class": "lamp-core", x: ROOT.x - 7.5, y: ROOT.y - 7.5, width: 15, height: 15, rx: 2.5,
+               transform: "rotate(45 " + ROOT.x + " " + ROOT.y + ")" }, lampG);
+
+  var wireEls = {}, nodeEls = {};
+
+  // 走线：所有连线都是纯水平或纯垂直的直线段（与照片一致）
+  Object.keys(PARENT).forEach(function(letter){
+    var code = CODES[letter], n = nodePos[letter], S = SHAPES[n.k];
+    var x1, y1, x2, y2, p, PS, d;
+    var pLetter = PARENT[letter];
+    if (pLetter === ""){
+      // 从顶轴接点水平连到 T（左）或 E（右）
+      d = n.x > ROOT.x ? 1 : -1;
+      x1 = ROOT.x; y1 = ROOT.y;
+      x2 = n.x - d * S.hw; y2 = n.y;
+    } else {
+      p = nodePos[pLetter]; PS = SHAPES[p.k];
+      if (p.y === n.y){
+        // 同一排 → 水平横臂
+        d = n.x > p.x ? 1 : -1;
+        x1 = p.x + d * PS.hw; y1 = p.y;
+        x2 = n.x - d * S.hw; y2 = n.y;
+      } else {
+        // 同一列 → 垂直主干
+        d = n.y > p.y ? 1 : -1;
+        x1 = p.x; y1 = p.y + d * PS.hh;
+        x2 = n.x; y2 = n.y - d * S.hh;
+      }
+    }
+    wireEls[code] = mk("path", {
+      "class": "wire",
+      d: "M " + x1 + " " + y1 + " L " + x2 + " " + y2
+    }, svg);
+  });
+
+  // 灯珠 / 长方形 LED + 外侧字母标签
+  NODES.forEach(function(n){
+    var g = mk("g", { "class": "node" }, svg), S = SHAPES[n.k];
+    if (n.k === "c"){
+      mk("circle", { "class": "shape", cx: n.x, cy: n.y, r: S.hw }, g);
+      mk("circle", { "class": "core", cx: n.x, cy: n.y, r: S.hw - 6 }, g);
+    } else {
+      mk("rect", { "class": "shape", x: n.x - S.hw, y: n.y - S.hh, width: S.hw * 2, height: S.hh * 2, rx: 7 }, g);
+      mk("rect", { "class": "core", x: n.x - S.hw + 6, y: n.y - S.hh + 6, width: S.hw * 2 - 12, height: S.hh * 2 - 12, rx: 3.5 }, g);
+    }
+    // 字母直接放进灯珠 / LED 图案内部居中
+    var t = mk("text", { x: n.x, y: n.y, "text-anchor": "middle", "dominant-baseline": "central" }, g);
+    t.textContent = n.l;
+    nodeEls[CODES[n.l]] = g;
+    g.addEventListener("click", function(){
+      // 试听时按电码顺序逐个点亮路径上的连线与节点（不是整棵树/整节点一次全亮）
+      var code = CODES[n.l], steps = [], k, pref;
+      for (k = 1; k <= code.length; k++){
+        pref = code.slice(0, k);
+        steps.push([wireEls[pref], nodeEls[pref]]);
+      }
+      playCode(code, null, null, steps, true);
+    });
+  });
+
+  /* ================= 数字链表 / 符号表 / 全部一起 ================= */
+  var digitRows = {}, symRows = {}, allCards = {};
+
+  function buildDigitChart(){
+    var OX = 160, svgD = digitChart;
+    DIGIT_LIST.forEach(function(it, idx){
+      var cy = 44 + idx * 51;
+      var g = mk("g", { "class": "drow", "data-digit": it.ch }, svgD);
+      mk("line", { "class": "dchain", x1: 254, y1: cy, x2: 746, y2: cy }, g);
+      var ng = mk("g", { "class": "node dnode" }, g);
+      mk("rect", { "class": "shape", x: 206, y: cy - 16, width: 46, height: 32, rx: 8 }, ng);
+      mk("rect", { "class": "core", x: 212, y: cy - 10, width: 34, height: 20, rx: 4 }, ng);
+      // 字符放进 LED 图案内部居中
+      var tx = mk("text", { x: 229, y: cy, "text-anchor": "middle", "dominant-baseline": "central" }, ng);
+      tx.textContent = it.ch;
+      var els = [];
+      it.code.split("").forEach(function(sym, i){
+        var cx = 356 + OX - 160 + i * 88;   // 356,444,532,620,708
+        var eg = mk("g", { "class": "delem" }, g);
+        if (sym === "."){
+          mk("circle", { "class": "shape", cx: cx, cy: cy, r: 11 }, eg);
+          mk("circle", { "class": "dcore", cx: cx, cy: cy, r: 5.5 }, eg);
+        } else {
+          mk("rect", { "class": "shape", x: cx - 28, y: cy - 11, width: 56, height: 22, rx: 7 }, eg);
+          mk("rect", { "class": "dcore", x: cx - 22, y: cy - 6, width: 44, height: 12, rx: 3 }, eg);
+        }
+        els.push(eg);
+      });
+      g.addEventListener("click", function(){ playCode(it.code, g, null, els); });
+      digitRows[it.ch] = { g: g, node: ng, els: els, code: it.code };
+    });
+  }
+
+  // 符号链表：17 个符号分两列（左 9 右 8），每行 = 符号 LED + 4–6 个点/划单元串成链
+  function buildSymbolChart(){
+    var COLW = 460, ELEM_STEP = 52;
+    SYMBOL_LIST.forEach(function(it, idx){
+      var col = idx < 9 ? 0 : 1, row = idx < 9 ? idx : idx - 9;
+      var ox = 58 + col * COLW, cy = 44 + row * 56;
+      var g = mk("g", { "class": "drow", "data-symbol": it.ch }, symChart);
+      var els = [], i, n = it.code.length;
+      var firstCx = 132 + col * COLW;
+      mk("line", { "class": "dchain", x1: ox + 46, y1: cy, x2: firstCx + (n - 1) * ELEM_STEP + 18, y2: cy }, g);
+      var ng = mk("g", { "class": "node dnode" }, g);
+      mk("rect", { "class": "shape", x: ox, y: cy - 15, width: 46, height: 30, rx: 7 }, ng);
+      mk("rect", { "class": "core", x: ox + 5, y: cy - 10, width: 36, height: 20, rx: 3.5 }, ng);
+      // 符号放进 LED 图案内部居中
+      var tx = mk("text", { x: ox + 23, y: cy, "text-anchor": "middle", "dominant-baseline": "central" }, ng);
+      tx.textContent = it.ch;
+      for (i = 0; i < n; i++){
+        var cx = firstCx + i * ELEM_STEP;
+        var eg = mk("g", { "class": "delem" }, g);
+        if (it.code.charAt(i) === "."){
+          mk("circle", { "class": "shape", cx: cx, cy: cy, r: 8 }, eg);
+          mk("circle", { "class": "dcore", cx: cx, cy: cy, r: 4 }, eg);
+        } else {
+          mk("rect", { "class": "shape", x: cx - 21, y: cy - 8, width: 42, height: 16, rx: 5 }, eg);
+          mk("rect", { "class": "dcore", x: cx - 16, y: cy - 4, width: 32, height: 8, rx: 2 }, eg);
+        }
+        els.push(eg);
+      }
+      g.addEventListener("click", function(){ playCode(it.code, g, null, els); });
+      symRows[it.code] = { g: g, node: ng, els: els, code: it.code, ch: it.ch };
+    });
+  }
+
+  function makeCard(item, cls){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ccard" + (cls ? " " + cls : "");
+    b.setAttribute("data-code", item.code);
+    b.setAttribute("data-ch", item.ch);
+    b.setAttribute("data-kind", item.kind);
+    b.title = item.ch + "  " + item.code.split("").map(function(c){ return c === "." ? "·" : "—"; }).join(" ");
+    var chEl = document.createElement("span");
+    chEl.className = "cc-ch"; chEl.textContent = item.ch; b.appendChild(chEl);
+    var cd = document.createElement("span");
+    cd.className = "cc-code";
+    item.code.split("").forEach(function(c){
+      var i = document.createElement("i");
+      i.className = "mc " + (c === "." ? "dot" : "dash");
+      cd.appendChild(i);
+    });
+    b.appendChild(cd);
+    b.addEventListener("click", function(){ playCode(item.code, b); });
+    return b;
+  }
+
+  var ALL_GROUPS = [
+    { key: "letters", name: "字母", en: "LETTERS", list: LETTER_LIST },
+    { key: "digits",  name: "数字", en: "FIGURES", list: DIGIT_LIST },
+    { key: "symbols", name: "符号", en: "SYMBOLS", list: SYMBOL_LIST }
+  ];
+  var allGroups = [];
+  function buildCardViews(){
+    // 全部一起：分「字母 / 数字 / 符号」三组，每组带标题与数量；桌面端由 layoutAllCards 统一列数铺满
+    ALL_GROUPS.forEach(function(gdef){
+      var group = document.createElement("section");
+      group.className = "all-group";
+      group.setAttribute("data-group", gdef.key);
+      group.setAttribute("aria-label", gdef.name + " " + gdef.list.length + " 个");
+      var head = document.createElement("div");
+      head.className = "all-head";
+      var nm = document.createElement("span"); nm.className = "ag-name"; nm.textContent = gdef.name; head.appendChild(nm);
+      var en = document.createElement("span"); en.className = "ag-en"; en.textContent = gdef.en; head.appendChild(en);
+      var rule = document.createElement("i"); rule.className = "ag-rule"; head.appendChild(rule);
+      var num = document.createElement("span"); num.className = "ag-n"; num.textContent = String(gdef.list.length); head.appendChild(num);
+      group.appendChild(head);
+      var g = document.createElement("div");
+      g.className = "char-grid";
+      gdef.list.forEach(function(it){
+        var c = makeCard(it, "sm");
+        allCards[it.code] = c;
+        g.appendChild(c);
+      });
+      group.appendChild(g);
+      allWrap.appendChild(group);
+      allGroups.push({ key: gdef.key, list: gdef.list, group: group, head: head, grid: g });
+    });
+  }
+
+  buildDigitChart();
+  buildSymbolChart();
+  buildCardViews();
+
+  /* ================= 状态 ================= */
+  var state = { seq: "", text: "", error: false };
+  var commitTimer = 0, spacerTimer = 0;
+  var previewShown = "", previewOver = false;
+
+  /* CW 时序（随 WPM 变化） */
+  var wpm = 8;
+  var curUnit = 150, holdMs = 300, commitMs = 450, wordGapMs = 1050, fillFullMs = 720;
+  /* 记录带：
+     - width = 一行记录总长度（字母数，1 字母 ≈ 10 个 CW 单元；≥1 不设上限）
+     - thick = 粗细（每行高度 px；≥8 不设上限）——行内点划条/轨高/红线全部按它等比
+     - rows  = 行数（≥1 不设上限）；每行高度 = thick；1 行时双轨（上点下划），≥2 行每行默认单轨
+       （从下往上：当前行在最底，旧记录往上换行）；带总高 = rows × thick，超过可视区在带内滚动 */
+  var PAD_MIN = 7;                              // 黄色 / 淡黄补段最小可见宽度 px
+  var MARK_FACTOR = 0.9;                        // 条宽系数（相对走带速度）
+  var MIN_THICK = 8;
+  var TAPE_DEFAULT = { width: 6, thick: 86, rows: 1 };
+  var tapeCfg = { width: 6, thick: 86, rows: 1 };
+  (function loadTapeCfg(){
+    try {
+      var r = JSON.parse(localStorage.getItem("morse-tape") || "null");
+      if (r && typeof r === "object"){
+        if (isFinite(r.width)) tapeCfg.width = Math.max(1, Math.round(+r.width));
+        if (isFinite(r.thick)) tapeCfg.thick = Math.max(MIN_THICK, Math.round(+r.thick));
+        if (isFinite(r.rows)) tapeCfg.rows = Math.max(1, Math.round(+r.rows));
+        // 旧配置迁移（旧版只有 height px，行数由高度推导）
+        if (!isFinite(r.thick) && isFinite(r.height)){
+          var oldH = Math.max(MIN_THICK, Math.round(+r.height));
+          var lr = 1 + Math.max(0, Math.floor((oldH - 86) / 46));
+          tapeCfg.rows = Math.max(1, lr);
+          tapeCfg.thick = Math.max(MIN_THICK, Math.round(oldH / lr));
+        }
+      }
+    } catch (e) {}
+  })();
+  function saveTapeCfg(){ try { localStorage.setItem("morse-tape", JSON.stringify(tapeCfg)); } catch (e) {} }
+  function letterMs(){ return curUnit * 10; }          // 标准 CW 平均每字母约 10 单元
+  function rowWindowMs(){ return Math.max(1, tapeCfg.width) * letterMs(); }
+  function effectiveRows(){ return Math.max(1, Math.round(tapeCfg.rows) || 1); }
+  function retentionMs(){ return effectiveRows() * rowWindowMs() + letterMs() * 10; }  // 多留 1 个字母缓冲
+  var tapeM = null;                                     // 度量缓存（避免每帧读 clientWidth 触发重排）
+  function tapeMetrics(){
+    if (tapeM) return tapeM;
+    var w = tape.clientWidth || 320;
+    // 蓝线往左挪一些：至少留 110px 将来区，宽屏按 16% 留白
+    var reserve = Math.max(110, Math.round(w * 0.16));
+    var ph = Math.max(96, w - reserve);
+    var sp = ph / rowWindowMs();                        // 走带 px/ms
+    tapeM = { w: w, reserve: reserve, ph: ph, sp: sp, zm: sp * MARK_FACTOR };
+    return tapeM;
+  }
+  var tracks = [];
+
+  var tapeMarks = [];      // { sym: "."|"-", t: 结束时刻 ms（performance.now 时间轴） }
+  var liveEl = null;       // 按住时的实时条（随按住时间向右延展，右缘贴着蓝线）
+  var liveStart = 0;
+  var lastMarkEnd = 0;     // 最后一个标记的结束时刻
+  var fixedLines = [];     // 已收字母的红线（下一字母起点，永久保留在带上随带滚走）
+  var candLine = null;     // 当前待定候选红线（末标记结束 + 3 单元），收字后转为固定线
+
+  var hold = { active: false, start: 0, iv: 0 };
+  function isTx(){ return hold.active || (typeof keyer !== "undefined" && keyer.sending); }
+
+  function clearTimers(){
+    clearTimeout(commitTimer);
+    clearTimeout(spacerTimer);
+  }
+
+  /* ================= 主题 ================= */
+  var theme = "night";
+  function setTheme(t, save){
+    theme = (t === "day") ? "day" : "night";
+    document.documentElement.setAttribute("data-theme", theme);
+    themeBtn.textContent = theme === "day" ? "☾ 夜间" : "☀ 日间";
+    themeBtn.setAttribute("aria-label", theme === "day" ? "切换到夜间模式" : "切换到日间模式");
+    if (save){ try { localStorage.setItem("morse-theme", theme); } catch (e) {} }
+  }
+
+  /* ================= 渲染：树 / 输入 / 输出 / 记录带 ================= */
+  function render(){
+    var code, k, pref;
+    for (code in wireEls) wireEls[code].classList.remove("lit");
+    for (code in nodeEls) nodeEls[code].classList.remove("path", "current", "error");
+
+    if (view === "letters" && state.seq && !state.error){
+      for (k = 1; k <= state.seq.length; k++){
+        pref = state.seq.slice(0, k);
+        if (wireEls[pref]) wireEls[pref].classList.add("lit");
+        if (k === state.seq.length){
+          if (nodeEls[pref]) nodeEls[pref].classList.add("current");
+        } else {
+          if (nodeEls[pref]) nodeEls[pref].classList.add("path");
+        }
+      }
+    }
+    if (view === "letters" && state.seq && state.error && nodeEls[state.seq]) nodeEls[state.seq].classList.add("error");
+
+    highlightDigitChart();
+    highlightChainChart(symRows, "symbols");
+    highlightCards(allCards);
+
+    // 当前输入：标准点划位置槽（空位 + 已填 + 下一格预览）
+    previewShown = ""; previewOver = false;
+    paintInputRow("", false);
+
+    // 大号当前字符 = 当前前缀对应的字符（亮绿）；空态显示淡绿色 ?；六点撤回显示 ⌫
+    var cur = "";
+    if (state.seq && !state.error){
+      cur = (state.seq === DELETE_CODE) ? "⌫" : viewMap()[state.seq];
+    }
+    var shown = cur || "?";
+    if (curLetter.textContent !== shown) curLetter.textContent = shown;
+    curLetter.classList.toggle("on", !!cur);
+  }
+
+  function highlightChainChart(store, onlyView){
+    for (var k in store){
+      var r = store[k], i;
+      r.node.classList.remove("path", "current", "error");
+      for (i = 0; i < r.els.length; i++) r.els[i].classList.remove("lit");
+      if (view !== onlyView || !state.seq || state.error) continue;
+      if (r.code.indexOf(state.seq) !== 0) continue;
+      for (i = 0; i < state.seq.length && i < r.els.length; i++) r.els[i].classList.add("lit");
+      r.node.classList.add(state.seq === r.code ? "current" : "path");
+    }
+  }
+  function highlightDigitChart(){ highlightChainChart(digitRows, "digits"); }
+
+  function highlightCards(store){
+    for (var code in store){
+      var c = store[code];
+      c.classList.remove("path", "current", "error");
+      if (!state.seq || state.error) continue;
+      if (code.indexOf(state.seq) !== 0) continue;
+      c.classList.add(code === state.seq ? "current" : "path");
+    }
+  }
+
+  function slotCountFor(seq, map){
+    if (!seq) return VIEW_MAXLEN[view] || 4;
+    var m = 0, any = false, code;
+    for (code in map){
+      if (code.indexOf(seq) === 0){ any = true; if (code.length > m) m = code.length; }
+    }
+    return any ? m : Math.max(seq.length, 1);
+  }
+
+  function paintInputRow(preview, over){
+    var map = viewMap(), seq = state.seq || "";
+    var slots = slotCountFor(seq, map);
+    if (preview) slots = Math.max(slots, seq.length + 1);
+    var frag = document.createDocumentFragment(), i, sp;
+    for (i = 0; i < slots; i++){
+      sp = document.createElement("span");
+      sp.className = "slot";
+      if (i < seq.length){
+        sp.classList.add("filled");
+        if (state.error) sp.classList.add("err");
+        sp.textContent = seq.charAt(i) === "." ? "·" : "—";
+      } else if (i === seq.length && preview){
+        sp.classList.add("preview");
+        if (over) sp.classList.add("over");
+        sp.textContent = preview;
+      } else {
+        sp.classList.add("empty");
+      }
+      frag.appendChild(sp);
+    }
+    symRow.innerHTML = "";
+    symRow.appendChild(frag);
+  }
+
+  function renderOut(){
+    outEl.innerHTML = "";
+    outEl.classList.toggle("is-empty", !state.text);
+    var i, ch, s;
+    if (!state.text){
+      var p = document.createElement("span");
+      p.className = "placeholder";
+      p.textContent = keyMode === "paddle" ? "按住左桨 / 右桨开始发报……" : "按空格开始发报……";
+      outEl.appendChild(p);
+    } else {
+      for (i = 0; i < state.text.length; i++){
+        ch = state.text.charAt(i);
+        s = document.createElement("span");
+        if (ch === " "){
+          s.className = "sp";
+          s.textContent = ".";          // 解码里的词间空格显示为 .
+        } else {
+          s.textContent = ch;
+          if (i === state.text.length - 1) s.className = "new";
+        }
+        outEl.appendChild(s);
+      }
+    }
+    var caret = document.createElement("span");
+    caret.className = "caret";
+    outEl.appendChild(caret);
+    outEl.scrollTop = outEl.scrollHeight;
+  }
+
+  // 行内几何：随「粗细」等比缩放（点划条高、上下轨位置、红线高度、蓝线边距）
+  function rowGeometry(rowH){
+    var mh = Math.max(4, Math.round(rowH * 0.30));
+    var gapTop = Math.max(2, Math.round(rowH * 0.07));
+    var gapMid = Math.max(2, Math.round(rowH * 0.07));
+    var dotTop = gapTop;
+    var dashTop = gapTop + mh + gapMid;
+    if (dashTop + mh > rowH - 1){                 // 很细时两条轨合成紧凑排布
+      mh = Math.max(3, Math.floor((rowH - 3) / 2));
+      dotTop = 1;
+      dashTop = Math.max(dotTop + mh + 1, rowH - mh - 1);
+    }
+    var lineTop = Math.max(2, Math.round(rowH * 0.07));
+    var lineH = Math.max(6, rowH - lineTop * 2);
+    return {
+      mh: mh, dotTop: dotTop, dashTop: dashTop,
+      oneTop: Math.round((rowH - mh) / 2),
+      lineTop: lineTop, lineH: lineH,
+      phTop: Math.min(6, Math.max(1, Math.round(rowH * 0.07)))
+    };
+  }
+
+  function buildRows(){
+    var R = effectiveRows(), r, row, clip, tr;
+    var th = Math.max(MIN_THICK, Math.round(tapeCfg.thick) || TAPE_DEFAULT.thick);
+    var rowGap = R > 1 ? Math.max(4, Math.min(10, Math.round(th * 0.1))) : 0;   // 多行之间留一点间隔
+    var H = th * R + rowGap * (R - 1);
+    var geo = rowGeometry(th);
+    tapeRows.innerHTML = "";
+    tracks = [];
+    tape.style.height = H + "px";
+    tape.style.setProperty("--mh", geo.mh + "px");
+    tape.style.setProperty("--dot-top", geo.dotTop + "px");
+    tape.style.setProperty("--dash-top", geo.dashTop + "px");
+    tape.style.setProperty("--one-top", geo.oneTop + "px");
+    tape.style.setProperty("--line-top", geo.lineTop + "px");
+    tape.style.setProperty("--line-h", geo.lineH + "px");
+    tape.style.setProperty("--ph-top", geo.phTop + "px");
+    tape.classList.toggle("multi", R > 1);
+    // 从下往上：第 0 行（当前行）贴底，旧记录行依次往上叠
+    for (r = 0; r < R; r++){
+      row = document.createElement("div");
+      row.className = "trow" + (r === 0 ? "" : " old");
+      row.style.height = th + "px";
+      row.style.top = (H - th - r * (th + rowGap)) + "px";
+      clip = document.createElement("div");
+      clip.className = "tclip";
+      tr = document.createElement("div");
+      tr.className = "ttrack";
+      clip.appendChild(tr); row.appendChild(clip); tapeRows.appendChild(row);
+      tracks.push(tr);
+    }
+    return R;
+  }
+
+  // —— 增量绘制：标记 / 红线各自缓存每行的 DOM，淘汰时只删对应节点，避免整带重建 ——
+  var fixedLineEls = [];     // 与 fixedLines 一一对应：每行一个红线元素
+  var candEls = [];          // 待定候选红线（每行一个）
+  function makeMarkEl(m, sp, zm){
+    var idealPx = (m.sym === "." ? 1 : 3) * curUnit * zm;   // 标准长度（点 1 单元 / 划 3 单元）
+    var realPx = m.dur * zm;                                // 实际按住长度 —— 绝不回缩
+    var greenPx = Math.min(realPx, idealPx);
+    var tailPx = Math.abs(realPx - idealPx);
+    var tailDraw = tailPx > 0.2 ? Math.max(tailPx, PAD_MIN) : 0;  // 补段至少 PAD_MIN px
+    var tailCls = realPx < idealPx ? "short" : "long";            // 短 → 黄补；长 → 淡黄
+    var d = document.createElement("div");
+    d.className = "tl " + (m.sym === "." ? "dot" : "dash");
+    d.style.left = (m.t0 * sp) + "px";
+    d.style.width = (greenPx + tailDraw) + "px";
+    var seg = document.createElement("div");
+    seg.className = "seg g";
+    seg.style.width = greenPx + "px";
+    d.appendChild(seg);
+    if (tailDraw > 0){
+      seg = document.createElement("div");
+      seg.className = "seg pad " + tailCls;
+      seg.style.width = tailDraw + "px";
+      d.appendChild(seg);
+    }
+    return d;
+  }
+  function makeLineEl(t, sp, pending){
+    var d = document.createElement("div");
+    d.className = "next-line" + (pending ? " pending" : "");
+    d.style.left = (t * sp) + "px";
+    return d;
+  }
+  function tapeAppendMark(m){
+    if (!tracks.length){ renderTape(); return; }
+    var M = tapeMetrics(), els = [], r, d;
+    for (r = 0; r < tracks.length; r++){
+      d = makeMarkEl(m, M.sp, M.zm);
+      tracks[r].appendChild(d);
+      els.push(d);
+    }
+    m.els = els;
+    layoutTracks(performance.now(), M);
+  }
+  function tapeAppendLine(t){
+    if (!tracks.length){ renderTape(); return; }
+    var M = tapeMetrics(), els = [], r, d;
+    for (r = 0; r < tracks.length; r++){
+      d = makeLineEl(t, M.sp, false);
+      tracks[r].appendChild(d);
+      els.push(d);
+    }
+    fixedLineEls.push(els);
+    layoutTracks(performance.now(), M);
+  }
+  function tapeSetCand(t){
+    if (!tracks.length) return;
+    var M = tapeMetrics(), r, d;
+    if (t == null){
+      for (r = 0; r < candEls.length; r++){ if (candEls[r] && candEls[r].parentNode) candEls[r].parentNode.removeChild(candEls[r]); }
+      candEls = [];
+      return;
+    }
+    if (!candEls.length){
+      for (r = 0; r < tracks.length; r++){
+        d = makeLineEl(t, M.sp, true);
+        tracks[r].appendChild(d);
+        candEls.push(d);
+      }
+    } else {
+      for (r = 0; r < candEls.length; r++) if (candEls[r]) candEls[r].style.left = (t * M.sp) + "px";
+    }
+  }
+  function renderTape(){
+    var R = buildRows(), i, r, m, d;
+    tapeM = null;                                   // 尺寸 / 速率可能变了：重算度量
+    var M = tapeMetrics(), sp = M.sp, zm = M.zm;
+    tape.style.setProperty("--reserve", M.reserve + "px");
+    tapeGrid.style.setProperty("--gridcell", (curUnit * sp * 2).toFixed(2) + "px");
+    if (liveEl){ liveEl.remove(); liveEl = null; }    // 重绘时按住条由调用方重建
+    fixedLineEls = [];
+    candEls = [];
+    for (r = 0; r < R; r++){
+      var tr = tracks[r];
+      for (i = 0; i < tapeMarks.length; i++){
+        m = tapeMarks[i];
+        if (r === 0) m.els = [];
+        d = makeMarkEl(m, sp, zm);
+        tr.appendChild(d);
+        m.els.push(d);
+      }
+      // 红线：已收字母的“下一字母起点”永久保留；待定候选线在将来区
+      for (i = 0; i < fixedLines.length; i++){
+        if (r === 0) fixedLineEls.push([]);
+        d = makeLineEl(fixedLines[i], sp, false);
+        tr.appendChild(d);
+        fixedLineEls[i].push(d);
+      }
+      if (candLine != null){
+        d = makeLineEl(candLine, sp, true);
+        tr.appendChild(d);
+        candEls.push(d);
+      }
+    }
+    layoutTracks(performance.now(), M);
+  }
+
+  function killLive(){
+    if (liveEl && liveEl.parentNode) liveEl.parentNode.removeChild(liveEl);
+    liveEl = null;
+  }
+
+  // 多行布局：第 r 行显示 [now-(r+1)W, now-rW] 这段历史；所有行同一批内容，用位移错开
+  function layoutTracks(now, M){
+    M = M || tapeMetrics();
+    var ph = M.ph, sp = M.sp;
+    for (var r = 0; r < tracks.length; r++){
+      tracks[r].style.transform = "translate3d(" + (ph - now * sp + r * ph).toFixed(2) + "px,0,0)";
+    }
+    var cell = curUnit * sp * 2;
+    tapeGrid.style.backgroundPositionX = (-((now * sp) % cell)).toFixed(2) + "px";
+  }
+
+  // 按“长度”设置淘汰超出保留时长的记录与红线（只删对应 DOM 节点，不整带重建）
+  var lastPrune = 0;
+  function pruneTape(now){
+    var lim = now - retentionMs(), changed = false, i, keep, keepEls, m, els, r;
+    keep = []; keepEls = [];
+    for (i = 0; i < tapeMarks.length; i++){
+      m = tapeMarks[i];
+      if (m.t0 + m.dur >= lim){ keep.push(m); if (m.els) keepEls.push(m.els); }
+      else {
+        changed = true;
+        els = m.els || [];
+        for (r = 0; r < els.length; r++) if (els[r] && els[r].parentNode) els[r].parentNode.removeChild(els[r]);
+      }
+    }
+    tapeMarks = keep;
+    keep = []; keepEls = [];
+    for (i = 0; i < fixedLines.length; i++){
+      if (fixedLines[i] >= lim){ keep.push(fixedLines[i]); if (fixedLineEls[i]) keepEls.push(fixedLineEls[i]); }
+      else {
+        changed = true;
+        els = fixedLineEls[i] || [];
+        for (r = 0; r < els.length; r++) if (els[r] && els[r].parentNode) els[r].parentNode.removeChild(els[r]);
+      }
+    }
+    fixedLines = keep; fixedLineEls = keepEls;
+    if (candLine != null && candLine < lim){ candLine = null; tapeSetCand(null); changed = true; }
+    return changed;
+  }
+
+  // 时间带持续滚动（约 30ms 推进）；带上没内容时不写样式
+  function tapeFrame(){
+    var now = performance.now();
+    if (now - lastPrune > 600){ lastPrune = now; pruneTape(now); }
+    if (!tapeMarks.length && !fixedLines.length && candLine == null && !liveEl && !isTx()) return;
+    layoutTracks(now);
+  }
+
+  /* ================= 速率 ================= */
+  function applySpeed(){
+    wpm = Math.max(1, Math.round(wpm) || 8);      // 不设上下限，只保证 ≥1 WPM
+    curUnit = Math.max(1, Math.round(1200 / wpm));
+    holdMs = curUnit * 2;
+    commitMs = curUnit * 3;
+    wordGapMs = curUnit * 7;
+    fillFullMs = Math.round(holdMs * 2.4);
+
+    if (document.activeElement !== wpmEl) wpmEl.value = wpm;
+    paintHoldNote();
+    tapeMeta.textContent = "点 " + curUnit + " / 划 " + curUnit * 3 + " / 字隔 " + curUnit * 3 + " / 词隔 " + curUnit * 7 + " ms";
+
+    tapeM = null;
+    if (!isTx()) renderTape(); else layoutTracks(performance.now());
+  }
+
+  /* ================= 声音设置（音量 / 音调 / 波形 / 试听） ================= */
+  var ac = null, soundOn = true, tone = null;
+  var audioCfg = { vol: 60, pitch: 640, wave: "square" };
+  // 默认声音方案（点一下同时套用 音量/音调/波形）
+  var AUDIO_PRESETS = [
+    { id: "classic", vol: 60, pitch: 640, wave: "square" },     // 经典：方波电键
+    { id: "clear",   vol: 55, pitch: 880, wave: "sine" },       // 清脆：高频正弦
+    { id: "soft",    vol: 58, pitch: 520, wave: "sine" },       // 柔和：低频正弦
+    { id: "retro",   vol: 64, pitch: 760, wave: "triangle" }    // 老台：三角波
+  ];
+  function presetOf(id){ for (var i = 0; i < AUDIO_PRESETS.length; i++) if (AUDIO_PRESETS[i].id === id) return AUDIO_PRESETS[i]; return null; }
+  function matchesPreset(p){
+    return p.vol === audioCfg.vol && p.pitch === audioCfg.pitch && p.wave === audioCfg.wave;
+  }
+  (function loadAudioCfg(){
+    try {
+      var raw = JSON.parse(localStorage.getItem("morse-audio") || "null");
+      if (raw && typeof raw === "object"){
+        if (isFinite(raw.vol)) audioCfg.vol = Math.max(0, Math.round(+raw.vol));      // 音量不设上限
+        if (isFinite(raw.pitch)) audioCfg.pitch = Math.max(1, Math.round(+raw.pitch)); // 音调不设上下限，仅 ≥1 Hz
+        if (raw.wave === "square" || raw.wave === "sine" || raw.wave === "triangle") audioCfg.wave = raw.wave;
+        if (raw.on === false) soundOn = false;
+      }
+    } catch (e) {}
+  })();
+  function audioMaster(){ return audioCfg.vol / 100; }
+  function saveAudioCfg(){
+    try {
+      localStorage.setItem("morse-audio", JSON.stringify({
+        vol: audioCfg.vol, pitch: audioCfg.pitch, wave: audioCfg.wave, on: soundOn
+      }));
+    } catch (e) {}
+  }
+  function paintAudioRange(el, pct){
+    el.style.background = "linear-gradient(90deg, var(--amber) " + pct + "%, var(--track) " + pct + "%)";
+  }
+  function syncAudioUI(){
+    if (document.activeElement !== volNum) volNum.value = audioCfg.vol;
+    if (document.activeElement !== pitchNum) pitchNum.value = audioCfg.pitch;
+    waveBtns.forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-wave") === audioCfg.wave);
+    });
+    presetBtns.forEach(function(b){
+      var p = presetOf(b.getAttribute("data-preset"));
+      b.classList.toggle("on", !!(p && matchesPreset(p)));
+    });
+    soundBtn.classList.toggle("off", !soundOn);
+    soundBtn.textContent = soundOn ? "♪ 声音 开" : "♪ 声音 关";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundSwitch.textContent = soundOn ? "开" : "关";
+    soundSwitch.classList.toggle("on", soundOn);
+  }
+  function getAC(){
+    if (!ac){
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      ac = new C();
+    }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function toneStart(){
+    if (!soundOn || audioMaster() <= 0) return;
+    var c = getAC(); if (!c) return;
+    toneStop();
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = audioCfg.wave; osc.frequency.value = audioCfg.pitch;
+    var t = c.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.055 * audioMaster(), t + 0.01);
+    osc.connect(g); g.connect(c.destination);
+    osc.start();
+    tone = { osc: osc, g: g };
+  }
+  function toneStop(){
+    if (!tone) return;
+    var c = ac, o = tone.osc, g = tone.g;
+    tone = null;
+    try {
+      var t = c.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.015);
+      o.stop(t + 0.03);
+    } catch (e) {}
+  }
+  function blip(freq, dur, vol, type){
+    if (!soundOn || audioMaster() <= 0) return;
+    var c = getAC(); if (!c) return;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    var t = c.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, vol * audioMaster()), t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function buzz(){ blip(audioCfg.pitch * 0.24, 0.2, 0.085, "sawtooth"); }
+  // 试听：按当前波形/音调/音量响 0.5 秒（不受“声音关”影响，静音时也能先试听）
+  function previewTone(){
+    var c = getAC(); if (!c) return;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = audioCfg.wave; osc.frequency.value = audioCfg.pitch;
+    var t = c.currentTime, amp = Math.max(0.0001, 0.055 * audioMaster());
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp, t + 0.012);
+    g.gain.setValueAtTime(amp, t + 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + 0.52);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t); osc.stop(t + 0.54);
+  }
+  // 窄屏时把弹层夹回视口内（按钮换行靠左时，右对齐面板会伸出左边）
+  function fitPopPanel(panel, open){
+    panel.style.left = ""; panel.style.right = "";
+    if (!open) return;
+    var r = panel.getBoundingClientRect();
+    if (!r.width) return;
+    var dx = 0;
+    if (r.left < 8) dx = 8 - r.left;
+    else if (r.right > window.innerWidth - 8) dx = (window.innerWidth - 8) - r.right;
+    if (dx){
+      panel.style.right = "auto";
+      panel.style.left = (panel.offsetLeft + dx) + "px";
+    }
+  }
+  function setAudioPanel(open){
+    audioPanel.hidden = !open;
+    soundBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    fitPopPanel(audioPanel, open);
+  }
+  function setTapePanel(open){
+    tapePanel.hidden = !open;
+    tapeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    fitPopPanel(tapePanel, open);
+  }
+  window.addEventListener("resize", function(){
+    fitPopPanel(audioPanel, !audioPanel.hidden);
+    fitPopPanel(tapePanel, !tapePanel.hidden);
+    fitPopPanel(hidePanel, !hidePanel.hidden);
+  });
+  soundBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    setTapePanel(false); setHidePanel(false);
+    setAudioPanel(audioPanel.hidden);
+    soundBtn.blur();
+  });
+  soundSwitch.addEventListener("click", function(){
+    soundOn = !soundOn;
+    if (!soundOn) toneStop();
+    syncAudioUI();
+    saveAudioCfg();
+    soundSwitch.blur();
+  });
+  // 音量 / 音调：可直接输入任意数值（音量 ≥0，音调 ≥1Hz），± 步进
+  volNum.addEventListener("input", function(){
+    if (volNum.value === "") return;
+    var v = parseInt(volNum.value, 10);
+    if (!isFinite(v)) return;
+    audioCfg.vol = Math.max(0, v);
+    syncAudioUI();
+    saveAudioCfg();
+  });
+  volNum.addEventListener("blur", function(){ volNum.value = audioCfg.vol; });
+  volNum.addEventListener("keydown", function(e){ if (e.key === "Enter") volNum.blur(); });
+  volMinus.addEventListener("click", function(){
+    audioCfg.vol = Math.max(0, Math.round(audioCfg.vol) - 5); syncAudioUI(); saveAudioCfg(); volMinus.blur();
+  });
+  volPlus.addEventListener("click", function(){
+    audioCfg.vol = Math.max(0, Math.round(audioCfg.vol) + 5); syncAudioUI(); saveAudioCfg(); volPlus.blur();
+  });
+  pitchNum.addEventListener("input", function(){
+    if (pitchNum.value === "") return;
+    var v = parseInt(pitchNum.value, 10);
+    if (!isFinite(v)) return;
+    audioCfg.pitch = Math.max(1, v);
+    syncAudioUI();
+    saveAudioCfg();
+  });
+  pitchNum.addEventListener("blur", function(){ pitchNum.value = audioCfg.pitch; });
+  pitchNum.addEventListener("keydown", function(e){ if (e.key === "Enter") pitchNum.blur(); });
+  pitchMinus.addEventListener("click", function(){
+    audioCfg.pitch = Math.max(1, Math.round(audioCfg.pitch) - 10); syncAudioUI(); saveAudioCfg(); pitchMinus.blur();
+  });
+  pitchPlus.addEventListener("click", function(){
+    audioCfg.pitch = Math.max(1, Math.round(audioCfg.pitch) + 10); syncAudioUI(); saveAudioCfg(); pitchPlus.blur();
+  });
+  waveBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      audioCfg.wave = b.getAttribute("data-wave");
+      syncAudioUI();
+      saveAudioCfg();
+      blip(audioCfg.pitch, 0.14, 0.06, audioCfg.wave);   // 换波形立刻听一下（若已开启且音量>0）
+      b.blur();
+    });
+  });
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = presetOf(b.getAttribute("data-preset"));
+      if (!p) return;
+      audioCfg.vol = p.vol; audioCfg.pitch = p.pitch; audioCfg.wave = p.wave;
+      syncAudioUI();
+      saveAudioCfg();
+      blip(p.pitch, 0.2, 0.085, p.wave);     // 套用后立刻响一声听效果
+      b.blur();
+    });
+  });
+  testToneBtn.addEventListener("click", function(){
+    previewTone();
+    testToneBtn.blur();
+  });
+  document.addEventListener("pointerdown", function(e){
+    var inside = e.target && e.target.closest && e.target.closest(".pop-wrap");
+    if (!audioPanel.hidden && !(inside && inside.contains(audioPanel))) setAudioPanel(false);
+    if (!tapePanel.hidden && !(inside && inside.contains(tapePanel))) setTapePanel(false);
+    if (!hidePanel.hidden && !(inside && inside.contains(hidePanel))) setHidePanel(false);
+  });
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ setAudioPanel(false); setTapePanel(false); setHidePanel(false); if (manualOpen) setManual(false); }
+  });
+
+  /* ================= 记录带设置（一行字数 / 粗细 px / 行数，均不设上限） ================= */
+  function syncTapeUI(){
+    var R = effectiveRows(), th = Math.max(MIN_THICK, tapeCfg.thick);
+    var ae = document.activeElement;
+    if (ae !== tapeWidthNum) tapeWidthNum.value = tapeCfg.width;
+    if (ae !== tapeThickNum) tapeThickNum.value = tapeCfg.thick;
+    if (ae !== tapeRowsNum) tapeRowsNum.value = tapeCfg.rows;
+    tapeNote.textContent = "一行 " + tapeCfg.width + " 字 · 粗细 " + th + "px · " + R + " 行 · 共 " + (th * R) + "px";
+  }
+  function applyTapeCfg(){
+    saveTapeCfg();
+    syncTapeUI();
+    if (isTx()) killLive();          // 尺寸变了：实时条旧几何作废，下一拍按新几何重建
+    renderTape();
+  }
+  function setTapeVal(key, val){
+    if (!isFinite(val)) return;
+    if (key === "width") tapeCfg.width = Math.max(1, Math.round(val));
+    else if (key === "thick") tapeCfg.thick = Math.max(MIN_THICK, Math.round(val));
+    else if (key === "rows") tapeCfg.rows = Math.max(1, Math.round(val));
+    else return;
+    applyTapeCfg();
+  }
+  tapeBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    setAudioPanel(false); setHidePanel(false);
+    setTapePanel(tapePanel.hidden);
+    tapeBtn.blur();
+  });
+  [[tapeWidthNum, "width"], [tapeThickNum, "thick"], [tapeRowsNum, "rows"]].forEach(function(pair){
+    var el = pair[0], key = pair[1];
+    el.addEventListener("input", function(){
+      if (el.value === "") return;                 // 输入中点空：等完整数字
+      var v = parseInt(el.value, 10);
+      if (!isFinite(v)) return;
+      setTapeVal(key, v);
+    });
+    el.addEventListener("blur", function(){ syncTapeUI(); });
+    el.addEventListener("keydown", function(e){ if (e.key === "Enter") el.blur(); });
+  });
+  tapeStepBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-tape"), dir = +b.getAttribute("data-dir") || 0;
+      setTapeVal(key, (tapeCfg[key] || 1) + dir);
+      b.blur();
+    });
+  });
+  tapeResetBtn.addEventListener("click", function(){
+    tapeCfg = { width: TAPE_DEFAULT.width, thick: TAPE_DEFAULT.thick, rows: TAPE_DEFAULT.rows };
+    applyTapeCfg();
+    tapeResetBtn.blur();
+  });
+  window.addEventListener("resize", function(){
+    tapeM = null;
+    if (!isTx()) renderTape(); else layoutTracks(performance.now());
+    layoutAllCards();
+  });
+
+  /* ================= 隐藏 / 显示：左图 / 右栏 / 记录带（逐项可选，记住选择） ================= */
+  var hideCfg = { diagram: false, panels: false, tape: false };
+  (function loadHideCfg(){
+    try {
+      var r = JSON.parse(localStorage.getItem("morse-hide") || "null");
+      if (r && typeof r === "object"){
+        hideCfg.diagram = !!r.diagram; hideCfg.panels = !!r.panels; hideCfg.tape = !!r.tape;
+      }
+    } catch (e) {}
+  })();
+  function saveHideCfg(){ try { localStorage.setItem("morse-hide", JSON.stringify(hideCfg)); } catch (e) {} }
+  function syncHideUI(){
+    var b = document.getElementById("board");
+    b.classList.toggle("hide-diagram", hideCfg.diagram);
+    b.classList.toggle("hide-panels", hideCfg.panels);
+    b.classList.toggle("hide-tape", hideCfg.tape);
+    hideSegs.forEach(function(seg){
+      var hid = !!hideCfg[seg.getAttribute("data-hide")];
+      [].forEach.call(seg.children, function(btn){
+        btn.classList.toggle("on", (btn.getAttribute("data-hide-val") === "hide") === hid);
+      });
+    });
+  }
+  function relayoutAfterHide(){
+    if (!hideCfg.tape && !isTx()) renderTape();
+    layoutAllCards();
+  }
+  function setHidePanel(open){
+    hidePanel.hidden = !open;
+    ctrlToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    fitPopPanel(hidePanel, open);
+  }
+  ctrlToggleBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    setAudioPanel(false); setTapePanel(false);
+    setHidePanel(hidePanel.hidden);
+    ctrlToggleBtn.blur();
+  });
+  hideSegs.forEach(function(seg){
+    seg.addEventListener("click", function(e){
+      var btn = e.target && e.target.closest ? e.target.closest("[data-hide-val]") : null;
+      if (!btn) return;
+      hideCfg[seg.getAttribute("data-hide")] = btn.getAttribute("data-hide-val") === "hide";
+      syncHideUI(); saveHideCfg(); relayoutAfterHide();
+      btn.blur();
+    });
+  });
+
+  /* ================= 按住 / 松开 ================= */
+  function startHold(){
+    if (txrx === "recv" || keyMode === "paddle" || hold.active || state.error) return;
+    stopCardPlay();
+    hold.active = true;
+    hold.start = performance.now();
+    clearTimers();
+    pad.classList.add("down");
+    lampG.classList.add("on");
+    meter.classList.remove("over");
+    fill.style.width = "0%";
+    previewShown = "·"; previewOver = false;
+    paintInputRow("·", false);
+
+    // 新信号开始：红线不消失（已收字母的红线留在带上）；实时条从蓝线（现在）起步
+    killLive();
+    if (!tracks.length) renderTape(); else tapeSetCand(candLine);
+    liveStart = performance.now();
+    liveEl = document.createElement("div");
+    liveEl.className = "tl live";
+    liveEl.style.left = (liveStart * tapeMetrics().sp) + "px";
+    liveEl.style.width = "6px";
+    var gseg = document.createElement("div"); gseg.className = "seg g"; gseg.style.width = "6px";
+    var pseg = document.createElement("div"); pseg.className = "seg pad long"; pseg.style.width = "0px";
+    liveEl.appendChild(gseg);
+    liveEl.appendChild(pseg);
+    if (!tracks.length) renderTape();
+    tracks[0].appendChild(liveEl);
+
+    toneStart();
+    hold.iv = setInterval(tickHold, 16);
+  }
+
+  function tickHold(){
+    if (!hold.active) return;
+    var el = performance.now() - hold.start;
+    var over = el >= holdMs;
+    fill.style.width = (Math.min(1, el / fillFullMs) * 100).toFixed(1) + "%";
+    meter.classList.toggle("over", over);
+    if (liveEl){
+      var zm = tapeMetrics().zm;
+      var idealMs = (over ? 3 : 1) * curUnit;              // 未过阈值按“点”标准，过了按“划”标准
+      var greenPx = Math.max(3, Math.min(el, idealMs) * zm);
+      var padRaw = Math.max(0, el - idealMs) * zm;          // 超出标准的部分：淡黄
+      var padPx = padRaw > 0.2 ? Math.max(padRaw, PAD_MIN) : 0;
+      liveEl.style.width = (greenPx + padPx).toFixed(1) + "px";
+      liveEl.children[0].style.width = greenPx.toFixed(1) + "px";
+      liveEl.children[1].style.width = padPx.toFixed(1) + "px";
+      liveEl.classList.toggle("armed", over);
+    }
+    var ps = over ? "—" : "·";
+    if (ps !== previewShown || over !== previewOver){
+      previewShown = ps; previewOver = over;
+      paintInputRow(ps, over);
+    }
+  }
+
+  function resetHoldUI(){
+    pad.classList.remove("down");
+    lampG.classList.remove("on");
+    meter.classList.remove("over");
+    fill.style.width = "0%";
+    previewShown = ""; previewOver = false;
+  }
+
+  function endHold(){
+    if (!hold.active) return;
+    hold.active = false;
+    clearInterval(hold.iv);
+    var t0 = hold.start, dur = performance.now() - t0;
+    toneStop();
+    killLive();
+    resetHoldUI();
+    addSymbol(dur >= holdMs ? "-" : ".", t0, dur);
+  }
+
+  function cancelHold(){
+    if (!hold.active) return;
+    hold.active = false;
+    clearInterval(hold.iv);
+    toneStop();
+    killLive();
+    resetHoldUI();
+    render();
+    renderTape();
+  }
+
+  /* ================= 双桨电键（iambic paddle） =================
+     左桨=点、右桨=划；按住自动连发，一下 = 1 单元 / 划 = 3 单元，元素间隔 1 单元。
+     两桨同时按住 → 点划交替（squeeze，iambic A：松手后当前元素发完即停）。 */
+  var keyer = {
+    dot: false, dash: false, active: false, sending: false,
+    sym: null, last: null, t0: 0, iv: 0, elTimer: 0, gapTimer: 0,
+    squeeze: false, mem: false        // squeeze=本元素周期内两桨同按过；mem=B 模式松手后要补一拍对侧
+  };
+
+  function paddlePick(){
+    if (keyer.dot && keyer.dash) return keyer.last === "." ? "-" : ".";
+    if (keyer.dot) return ".";
+    if (keyer.dash) return "-";
+    return null;
+  }
+
+  function paddleDown(which){
+    if (state.error) return;
+    if (which === "dot"){
+      if (keyer.dot) return;
+      keyer.dot = true; dotPaddle.classList.add("down");
+    } else {
+      if (keyer.dash) return;
+      keyer.dash = true; dashPaddle.classList.add("down");
+    }
+    if (keyer.dot && keyer.dash) keyer.squeeze = true;    // 两桨同按 = 挤发
+    if (!keyer.active){
+      var sym = paddlePick();
+      if (sym) paddleStartElement(sym);
+    }
+  }
+
+  function paddleUp(which){
+    if (which === "dot"){
+      if (!keyer.dot) return;
+      keyer.dot = false; dotPaddle.classList.remove("down");
+    } else {
+      if (!keyer.dash) return;
+      keyer.dash = false; dashPaddle.classList.remove("down");
+    }
+    // iambic B：发送元素的过程中两桨都松开 → 记一拍，等当前元素发完再补一个对侧元素
+    if (iambic === "b" && keyer.sending && keyer.squeeze && !keyer.dot && !keyer.dash) keyer.mem = true;
+    // 处于元素之间的空档：若两桨都松了就立刻停；还有桨压着就等空档结束后接着发
+    if (keyer.active && !keyer.sending && keyer.gapTimer){
+      if (!paddlePick()){
+        clearTimeout(keyer.gapTimer); keyer.gapTimer = 0;
+        stopPaddles();
+      }
+    }
+  }
+
+  function paddleStartElement(sym){
+    if (state.error){ stopPaddles(); return; }
+    stopCardPlay();
+    clearTimers();
+    keyer.active = true;
+    keyer.sending = true;
+    keyer.sym = sym;
+    keyer.last = sym;
+    keyer.mem = false;
+    keyer.squeeze = !!(keyer.dot && keyer.dash);
+    keyer.t0 = performance.now();
+    var durMs = (sym === "." ? 1 : 3) * curUnit;
+
+    // 发报 UI：灯亮、进度条、符号预览、实时条
+    lampG.classList.add("on");
+    meter.classList.remove("over");
+    fill.style.width = "0%";
+    previewShown = sym === "." ? "·" : "—"; previewOver = sym === "-";
+    paintInputRow(previewShown, previewOver);
+
+    killLive();
+    if (!tracks.length) renderTape(); else tapeSetCand(candLine);
+    liveEl = document.createElement("div");
+    liveEl.className = "tl live" + (sym === "-" ? " armed" : "");
+    liveEl.style.left = (keyer.t0 * tapeMetrics().sp) + "px";
+    liveEl.style.width = "6px";
+    var gseg = document.createElement("div"); gseg.className = "seg g"; gseg.style.width = "6px";
+    var pseg = document.createElement("div"); pseg.className = "seg pad long"; pseg.style.width = "0px";
+    liveEl.appendChild(gseg);
+    liveEl.appendChild(pseg);
+    if (!tracks.length) renderTape();
+    tracks[0].appendChild(liveEl);
+
+    toneStart();
+    keyer.iv = setInterval(tickPaddle, 16);
+    keyer.elTimer = setTimeout(function(){ keyer.elTimer = 0; paddleEndElement(); }, durMs);
+  }
+
+  function tickPaddle(){
+    if (!keyer.sending) return;
+    var el = performance.now() - keyer.t0;
+    var durMs = (keyer.sym === "." ? 1 : 3) * curUnit;
+    fill.style.width = (Math.min(1, el / durMs) * 100).toFixed(1) + "%";
+    if (liveEl){
+      var zm = tapeMetrics().zm;
+      var px = Math.max(3, Math.min(el, durMs) * zm);
+      liveEl.style.width = px.toFixed(1) + "px";
+      liveEl.children[0].style.width = px.toFixed(1) + "px";
+      liveEl.children[1].style.width = "0px";
+    }
+  }
+
+  function paddleEndElement(){
+    if (!keyer.sending) return;
+    clearInterval(keyer.iv); keyer.iv = 0;
+    keyer.sending = false;
+    var sym = keyer.sym, t0 = keyer.t0, dur = (sym === "." ? 1 : 3) * curUnit;
+    keyer.sym = null;
+    toneStop();
+    killLive();
+    resetHoldUI();
+    addSymbol(sym, t0, dur);
+    if (state.error){ stopPaddles(); return; }        // 非法前缀：报错并松掉两桨
+    // 元素间隔 1 单元：到点后看桨还按不按着，决定继续还是收手
+    keyer.gapTimer = setTimeout(function(){
+      keyer.gapTimer = 0;
+      if (!keyer.active) return;
+      var next = paddlePick();
+      if (!next && iambic === "b" && keyer.mem){
+        next = keyer.last === "." ? "-" : ".";   // B 模式：挤发松手后多补一个对侧元素
+      }
+      keyer.mem = false;
+      if (next) paddleStartElement(next); else stopPaddles();
+    }, curUnit);
+  }
+
+  function stopPaddles(){
+    clearInterval(keyer.iv); clearTimeout(keyer.elTimer); clearTimeout(keyer.gapTimer);
+    keyer.iv = 0; keyer.elTimer = 0; keyer.gapTimer = 0;
+    keyer.dot = false; keyer.dash = false;
+    keyer.active = false; keyer.sending = false; keyer.sym = null; keyer.last = null;
+    keyer.squeeze = false; keyer.mem = false;
+    if (dotPaddle) dotPaddle.classList.remove("down");
+    if (dashPaddle) dashPaddle.classList.remove("down");
+    toneStop();
+    killLive();
+    resetHoldUI();
+    render();
+    renderTape();
+  }
+
+  /* ================= 输入模式：单键 / 双桨 ================= */
+  var keyMode = "single";
+  try { keyMode = localStorage.getItem("morse-paddle-mode") === "1" ? "paddle" : "single"; } catch (e) {}
+  // iambic 捏发模式（键位永远固定：左桨=点 A/←，右桨=划 D/→）
+  // a = 松开桨后当前元素发完即停；b = 挤发（两桨同按）中松开 → 当前元素后再补一个对侧元素
+  var iambic = "a";
+  try { if (localStorage.getItem("morse-iambic") === "b") iambic = "b"; } catch (e) {}
+  function syncIambicUI(){
+    iambicBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-iambic") === iambic); });
+  }
+  iambicBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      iambic = (b.getAttribute("data-iambic") === "b") ? "b" : "a";
+      try { localStorage.setItem("morse-iambic", iambic); } catch (e) {}
+      if (hold.active) cancelHold();
+      stopPaddles();
+      syncIambicUI();
+      paintHoldNote();
+      b.blur();
+    });
+  });
+  function paintHoldNote(){
+    if (keyMode === "paddle"){
+      holdNote.innerHTML = "左桨 <b>·</b> 点 <b>A/←</b>　右桨 <b>—</b> 划 <b>D/→</b>　同按 <b>⇄</b> 交替（iambic " + (iambic === "b" ? "B" : "A") + "）";
+    } else {
+      holdNote.innerHTML = "短按 <b>·</b> &lt;" + holdMs + "ms　长按 <b>—</b> ≥" + holdMs + "ms";
+    }
+  }
+  function syncModeUI(){
+    document.getElementById("board").classList.toggle("paddle-mode", keyMode === "paddle");
+    modeBtn.textContent = keyMode === "paddle" ? "⋈ 双桨" : "⌨ 单键";
+    modeBtn.setAttribute("aria-pressed", keyMode === "paddle" ? "true" : "false");
+    syncIambicUI();
+    paintHoldNote();
+  }
+  function setKeyMode(m, save){
+    keyMode = (m === "paddle") ? "paddle" : "single";
+    if (hold.active) cancelHold();
+    stopPaddles();
+    syncModeUI();
+    renderOut();
+    if (save){ try { localStorage.setItem("morse-paddle-mode", keyMode === "paddle" ? "1" : "0"); } catch (e) {} }
+  }
+  modeBtn.addEventListener("click", function(){
+    setKeyMode(keyMode === "paddle" ? "single" : "paddle", true);
+    modeBtn.blur();
+  });
+  // 键位永远固定：点桨 = A / ←（小键盘 4），划桨 = D / →（小键盘 6）
+  function paddleKeyOf(e){
+    var c = e.code || "";
+    if (c === "ArrowLeft" || c === "KeyA" || c === "Numpad4") return "dot";
+    if (c === "ArrowRight" || c === "KeyD" || c === "Numpad6") return "dash";
+    return null;
+  }
+
+  function bindPaddle(el, which){
+    el.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      if (keyMode !== "paddle") return;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      paddleDown(which);
+    });
+    el.addEventListener("pointerup", function(e){
+      e.preventDefault();
+      if (keyMode === "paddle") paddleUp(which);
+    });
+    el.addEventListener("pointercancel", function(){
+      if (keyMode === "paddle") paddleUp(which);
+    });
+    el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    // 键盘（Tab 聚焦后按空格/回车）不触发，避免和单键空格冲突
+    el.addEventListener("keydown", function(e){ if (e.key === " " || e.key === "Enter") e.preventDefault(); });
+  }
+  bindPaddle(dotPaddle, "dot");
+  bindPaddle(dashPaddle, "dash");
+
+  /* ================= 信号与解码 ================= */
+  function addSymbol(sym, t0, dur){
+    if (state.error) return;
+    var map = viewMap();
+    var next = state.seq + sym;
+    var isDeleteCmd = (next === DELETE_CODE);
+    var isDeletePrefix = (DELETE_CODE.indexOf(next) === 0);   // 全是点：允许一路打到第 5 个点再等第 6 下撤回
+    if (!map[next] && !hasPrefix(next, map) && !isDeletePrefix){
+      triggerError("这组点划没有对应字符");
+      return;
+    }
+    clearTimers();
+
+    // 真实时长入带：记录按下起点与按住时长，宽度=真实长度（短则黄补、长则淡黄标出）
+    if (t0 == null) t0 = performance.now();
+    if (dur == null) dur = 0;
+    var tEnd = t0 + dur;
+    var mk = { sym: sym, t0: t0, dur: dur };
+    tapeMarks.push(mk);
+    lastMarkEnd = tEnd;
+    // 红线候选 = 下一字母的理想起点（末标记结束 + 3 单元）：先出现在将来区，收字后冻结为固定红线
+    candLine = lastMarkEnd + commitMs;
+
+    state.seq = next;
+    render();
+    tapeAppendMark(mk);
+    tapeSetCand(candLine);
+    commitTimer = setTimeout(commitLetter, commitMs);
+  }
+
+  function triggerError(msg){
+    state.error = true;
+    errEl.textContent = msg || "这个前缀没有对应字符";
+    render();
+    errEl.classList.add("show");
+    wrap.classList.remove("shake");
+    void wrap.offsetWidth;
+    wrap.classList.add("shake");
+    buzz();
+    clearTimeout(commitTimer);
+    commitTimer = setTimeout(function(){
+      state.error = false;
+      state.seq = "";
+      candLine = null;
+      errEl.classList.remove("show");
+      render();
+      renderTape();
+    }, 580);
+  }
+
+  // 删除已解码的最后一个字符（同时去掉它后面自动补的空格）
+  function deleteLastChar(){
+    var t = state.text.replace(/ +$/, "");
+    if (!t) return false;
+    state.text = t.slice(0, -1).replace(/ +$/, "");
+    renderOut();
+    return true;
+  }
+
+  function commitLetter(){
+    if (!state.seq) return;
+    var code = state.seq;
+    // 任意视图：六个点 = 撤回上一个打错的字符（解码表里的删除）
+    if (code === DELETE_CODE){
+      state.seq = "";
+      errEl.classList.remove("show");
+      var deleted = deleteLastChar();
+      render();
+      if (candLine != null){
+        var fl = candLine;
+        fixedLines.push(fl);
+        candLine = null;
+        tapeAppendLine(fl);
+        tapeSetCand(null);
+      }
+      blip(audioCfg.pitch * (deleted ? 0.6 : 0.35), 0.07, deleted ? 0.034 : 0.022, "sine");
+      return;
+    }
+    var map = viewMap(), letter = map[code];
+    if (!letter){                                  // 停在半截前缀：不算字符
+      triggerError("这个前缀不完整，没有对应字符");
+      return;
+    }
+    var node = nodeEls[code];
+    state.text += letter;
+    state.seq = "";
+    errEl.classList.remove("show");
+    render();
+    renderOut();
+    kochTxResult(letter);                          // Koch 发报训练：比对目标并计题
+    if (node){
+      node.classList.add("path");
+      setTimeout(function(){ node.classList.remove("path"); }, 190);
+    }
+    blip(audioCfg.pitch * 1.6, 0.045, 0.030, "sine");
+    // 字母收完（停够字间隔 3 单元）：候选红线原地转为固定红线，留在带上继续向左滚，绝不消失
+    if (candLine != null){
+      var fl = candLine;
+      fixedLines.push(fl);
+      candLine = null;
+      tapeAppendLine(fl);
+      tapeSetCand(null);
+    }
+    spacerTimer = setTimeout(function(){
+      if (!state.seq && state.text && state.text.slice(-1) !== " "){
+        state.text += " ";
+        renderOut();
+      }
+    }, Math.max(120, wordGapMs - commitMs));
+  }
+
+  /* ================= 视图切换（字母 / 数字链 / 符号表 / 全部一起） ================= */
+  function syncViewUI(){
+    vtabs.forEach(function(b){
+      var on = b.getAttribute("data-view") === view;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    for (var k in viewEls) viewEls[k].classList.toggle("on", k === view);
+    vtabs.forEach(function(b){
+      b.classList.toggle("koch-set", view === "koch" && b.getAttribute("data-view") === lastChartView);
+    });
+    if (kochTabBtn){
+      kochTabBtn.classList.toggle("on", view === "koch");
+      kochTabBtn.setAttribute("aria-pressed", view === "koch" ? "true" : "false");
+    }
+  }
+  function setView(v, save){
+    if (!VIEW_MAP[v] || v === view) return;
+    stopCardPlay();
+    if (hold.active) cancelHold();
+    stopPaddles();
+    clearTimers();
+    state.seq = "";
+    state.error = false;
+    candLine = null;
+    errEl.classList.remove("show");
+    view = v;
+    if (v !== "koch"){
+      lastChartView = v;
+      try { localStorage.setItem("morse-last-view", v); } catch (e) {}
+    }
+    if (save){ try { localStorage.setItem("morse-view", view); } catch (e) {} }
+    syncViewUI();
+    layoutAllCards();
+    render();
+    renderTape();
+    if (txrx === "recv"){ rxNew(false); rxInput.focus(); }   // 接收模式：按新视图题库重新出题
+    if (txrx === "send" && koch && koch.on){ kochNewTarget(); syncKochPrompt(); }
+    if (koch) renderKoch();
+  }
+  vtabs.forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-view");
+      if (koch && koch.on && view === "koch"){
+        // Koch 进行中：左边的标签只切换 Koch 字符集，Koch 视图保持打开（不跳灰）
+        stopCardPlay();
+        if (hold.active) cancelHold();
+        stopPaddles();
+        clearTimers();
+        state.seq = ""; state.error = false; candLine = null;
+        errEl.classList.remove("show");
+        lastChartView = v;
+        try { localStorage.setItem("morse-last-view", v); } catch (e) {}
+        kochSync();
+        render();
+        renderTape();
+        if (txrx === "recv") rxNew(false); else kochNewTarget();
+        syncKochPrompt();
+        syncViewUI();
+        renderKoch();
+      } else {
+        setView(v, true);
+      }
+      b.blur();
+    });
+  });
+
+  /* ================= 卡片试听：按当前 WPM / 音量 / 音调 / 波形播放标准电码 ================= */
+  var cardPlay = { timers: [], nodes: [], card: null, hits: [], endTimer: 0, mode: null };
+  function stopCardPlay(){
+    var i;
+    cardPlay.mode = null;
+    for (i = 0; i < cardPlay.timers.length; i++) clearTimeout(cardPlay.timers[i]);
+    cardPlay.timers = [];
+    for (i = 0; i < cardPlay.nodes.length; i++){ try { cardPlay.nodes[i].stop(); } catch (e) {} }
+    cardPlay.nodes = [];
+    clearTimeout(cardPlay.endTimer); cardPlay.endTimer = 0;
+    for (i = 0; i < cardPlay.hits.length; i++){ try { cardPlay.hits[i].classList.remove("hit"); } catch (e) {} }
+    cardPlay.hits = [];
+    if (cardPlay.card){
+      cardPlay.card.classList.remove("playing");
+      var hits = cardPlay.card.querySelectorAll(".mc.hit");
+      for (i = 0; i < hits.length; i++) hits[i].classList.remove("hit");
+      cardPlay.card = null;
+    }
+  }
+  // seqEls: 可选，每个点划对应的顺序高亮元素（元素或元素数组）；seqKeep=true 时点亮后保留（如树的路径逐级点亮）
+  function playCode(code, cardEl, onEnd, seqEls, seqKeep){
+    if (!code) return;
+    var wasRx = (cardPlay.mode === "rx");
+    stopCardPlay();
+    if (wasRx && txrx === "recv") rxSetPlaying(false);
+    cardPlay.mode = (cardEl || seqEls) ? "chart" : "rx";
+    var u = 1200 / wpm;                      // 1 单元 ms（与发报同速）
+    var segs = [], t = 0, i;
+    for (i = 0; i < code.length; i++){
+      var dur = (code.charAt(i) === "." ? 1 : 3) * u;
+      segs.push({ i: i, start: t, dur: dur });
+      t += dur + u;                          // 元素之间停 1 单元
+    }
+    var total = t - u;
+    // 声音
+    if (soundOn && audioMaster() > 0){
+      var acx = getAC();
+      if (acx){
+        var base = acx.currentTime + 0.05;
+        var amp = Math.max(0.0001, 0.06 * audioMaster());
+        segs.forEach(function(sg){
+          var osc = acx.createOscillator(), g = acx.createGain();
+          osc.type = audioCfg.wave; osc.frequency.value = audioCfg.pitch;
+          var st = base + sg.start / 1000, en = st + sg.dur / 1000;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(amp, st + 0.006);
+          g.gain.setValueAtTime(amp, Math.max(st + 0.007, en - 0.008));
+          g.gain.linearRampToValueAtTime(0.0001, en);
+          osc.connect(g); g.connect(acx.destination);
+          osc.start(st); osc.stop(en + 0.02);
+          cardPlay.nodes.push(osc);
+        });
+      }
+    }
+    // 视觉：按点划顺序逐个点亮（卡片 = .mc；数字/符号链 = 每个点划单元；树 = 逐级路径）
+    if (cardEl || seqEls){
+      if (cardEl){ cardPlay.card = cardEl; cardEl.classList.add("playing"); }
+      var steps = [], hits, k;
+      if (seqEls){
+        for (k = 0; k < code.length; k++){
+          var e = seqEls[k];
+          steps.push(e ? [].concat(e).filter(Boolean) : []);
+        }
+      } else {
+        hits = cardEl.querySelectorAll(".mc");
+        for (k = 0; k < code.length; k++) steps.push(hits[k] ? [hits[k]] : []);
+      }
+      segs.forEach(function(sg){
+        var arr = steps[sg.i] || [];
+        if (!arr.length) return;
+        cardPlay.timers.push(setTimeout(function(){
+          for (var j = 0; j < arr.length; j++){ arr[j].classList.add("hit"); cardPlay.hits.push(arr[j]); }
+        }, sg.start + 20));
+        if (!seqKeep){
+          cardPlay.timers.push(setTimeout(function(){
+            for (var j = 0; j < arr.length; j++) arr[j].classList.remove("hit");
+          }, sg.start + sg.dur));
+        }
+      });
+    }
+    // 听 / 试听时：把每个点划按声音时间同步写进点划记录带（真实长度，随蓝线滚出）
+    segs.forEach(function(sg){
+      var symCh = code.charAt(sg.i) === "." ? "." : "-";
+      cardPlay.timers.push(setTimeout(function(){
+        var t0 = performance.now();
+        var mk = { sym: symCh, t0: t0, dur: sg.dur };
+        tapeMarks.push(mk);
+        lastMarkEnd = t0 + sg.dur;
+        tapeAppendMark(mk);
+      }, sg.start + 20));
+    });
+    var holdMsEnd = (cardEl || seqEls) ? total + 240 : total + 60;
+    cardPlay.endTimer = setTimeout(function(){
+      stopCardPlay();
+      if (onEnd) onEnd();
+    }, holdMsEnd);
+  }
+
+  /* ================= 全部一起：字母 / 数字 / 符号 三组铺满（统一列数、统一行高） ================= */
+  function layoutAllCards(){
+    var nG = allGroups.length;
+    if (!nG) return;
+    allGroups.forEach(function(g){
+      g.group.style.flexGrow = ""; g.group.style.flexBasis = "";
+      g.grid.style.gridTemplateColumns = ""; g.grid.style.gridAutoRows = ""; g.grid.style.height = "";
+    });
+    allWrap.style.removeProperty("--ch");
+    // 仅双栏整屏时铺满；窄屏/矮屏走流式（CSS 控列）
+    if (!(window.innerWidth >= 1080 && window.innerHeight >= 560)) return;
+    var w = allWrap.clientWidth, h = allWrap.clientHeight;
+    if (!w || !h) return;
+    var gap = 8, ggap = 8, rGap = 5, minW = 64;
+    var headH = Math.max(12, allGroups[0].head.offsetHeight || 12);
+    var maxCols = Math.max(1, Math.floor((w + gap) / (minW + gap)));
+    var K = headH + rGap - gap;          // 每组固定开销：标题 + 标题/网格间距 - 少一个行间距
+    function evalCols(c){
+      var rowsOf = allGroups.map(function(g){ return Math.ceil(g.list.length / c); });
+      var rows = rowsOf.reduce(function(a, b){ return a + b; }, 0);
+      var cw = (w - (c - 1) * gap) / c;
+      var ch = (h - (nG - 1) * ggap - nG * K) / rows - gap;   // 三组统一行高
+      return { rowsOf: rowsOf, cw: cw, ch: ch, ar: ch > 0 ? cw / ch : 99 };
+    }
+    var bestC = 0, bestDiff = 1e9, pass, c, m, diff;
+    for (pass = 0; pass < 2 && !bestC; pass++){
+      var minCh = pass === 0 ? 30 : 20;
+      var arLo = pass === 0 ? 0.62 : 0.45, arHi = pass === 0 ? 2.25 : 3.2;
+      for (c = 1; c <= maxCols; c++){
+        m = evalCols(c);
+        if (m.cw < minW || m.ch < minCh) continue;
+        if (m.ar < arLo || m.ar > arHi) continue;
+        diff = Math.abs(m.ar - 1.1);
+        if (diff < bestDiff){ bestDiff = diff; bestC = c; }
+      }
+    }
+    if (!bestC) bestC = maxCols;
+    var fin = evalCols(bestC);
+    if (fin.ch > 0) allWrap.style.setProperty("--ch", fin.ch.toFixed(1) + "px");
+    allGroups.forEach(function(g, i){
+      // 组的弹性权重 = 该组实际占用高度（行数 × (行高+间距) + 固定开销），保证三组行高一致
+      var weight = Math.max(1, fin.rowsOf[i] * (fin.ch + gap) + K);
+      g.group.style.flexGrow = String(weight);
+      g.group.style.flexBasis = "0";
+      g.grid.style.gridTemplateColumns = "repeat(" + bestC + ", minmax(0, 1fr))";
+      g.grid.style.gridAutoRows = "minmax(0, 1fr)";
+    });
+  }
+
+  /* ================= 发送 / 接收（接收 = 听 → 抄录听抄练习） ================= */
+  var txrx = "send";
+  try { if (localStorage.getItem("morse-txrx") === "recv") txrx = "recv"; } catch (e) {}
+  var rx = { answer: null, checked: false, ok: false, count: 0, correct: 0, qNo: 0 };
+  var rxAutoTimer = 0;                       // 核对后自动进入下一题的计时器
+
+  function rxPool(){
+    if (koch && koch.on) return kochPool();       // Koch 训练：只出已学字符
+    if (view === "digits") return DIGIT_LIST;
+    if (view === "symbols") return SYMBOL_LIST;
+    if (view === "letters") return LETTER_LIST;
+    return ALL_LIST;
+  }
+  function rxDots(code){ return code.split("").map(function(c){ return c === "." ? "·" : "—"; }).join(" "); }
+  function escHtml(t){
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function rxPick(){
+    var pool = rxPool(), cand = [], i;
+    for (i = 0; i < pool.length; i++){
+      if (!rx.answer || pool.length === 1 || pool[i].ch !== rx.answer.ch) cand.push(pool[i]);
+    }
+    return cand[Math.floor(Math.random() * cand.length)] || pool[0];
+  }
+  function rxUpdateStats(){
+    if (koch && koch.on){
+      kochSync();
+      var kp = koch.q ? Math.round(koch.right / koch.q * 100) : 100;
+      rxStats.textContent = "Koch " + koch.learned + "/" + kochOrder().length + " " + KOCH_LABELS[kochKey()] + " · 本关 " + koch.q + " 题 · " + kp + "%";
+      return;
+    }
+    rxStats.textContent = "第 " + Math.max(1, rx.qNo) + " 题 · 对 " + rx.correct + " / 已答 " + rx.count;
+  }
+  function rxSetPlaying(on){
+    rxPlayBtn.classList.toggle("playing", on);
+    rxPlayBtn.textContent = on ? "♪ 正在播放…" : "▶ 再听一遍";
+  }
+  function rxPlay(){
+    if (!rx.answer) return;
+    stopCardPlay();
+    if (!soundOn || audioMaster() <= 0){
+      rxSetPlaying(false);
+      rxHint.textContent = "声音已关闭：请先点右上角「♪ 声音 开」打开声音，或调大音量后再听。";
+      return;
+    }
+    rxSetPlaying(true);
+    rxHint.textContent = "正在播放整组电码……听完直接输入一个字符（字母不区分大小写），输入即自动核对。";
+    playCode(rx.answer.code, null, function(){
+      rxSetPlaying(false);
+      if (txrx === "recv") rxHint.textContent = "听到后直接输入一个字符：输入即核对并自动进入下一题；空格或「再听一遍」可重听。";
+    });
+  }
+  function rxNew(resetStats){
+    stopCardPlay();
+    clearTimeout(rxAutoTimer); rxAutoTimer = 0;
+    if (resetStats){ rx.count = 0; rx.correct = 0; rx.qNo = 0; }
+    rx.qNo++;
+    rx.checked = false; rx.ok = false;
+    rx.answer = rxPick();
+    state.seq = ""; state.error = false;
+    render();
+    rxInput.value = ""; rxInput.readOnly = false;
+    rxInput.classList.remove("ok", "bad");
+    rxResult.className = "rx-result"; rxResult.textContent = "倾听中…";
+    rxUpdateStats();
+    rxSetPlaying(false);
+    rxPlay();
+  }
+  function rxNext(){
+    rxNew(false);
+    rxInput.focus();
+  }
+  function rxCheck(){
+    if (!rx.answer) return;
+    if (rx.checked){ rxNext(); return; }            // 已核对：再按回车 / 核对 = 下一题
+    var raw = rxInput.value.replace(/^\s+|\s+$/g, "");
+    if (!raw){
+      rxHint.textContent = "先听，再直接输入听到的一个字符（输入即自动核对）。";
+      rxInput.focus();
+      return;
+    }
+    stopCardPlay();                              // 核对即停掉还在播的本题音频
+    rxSetPlaying(false);
+    var ok = (rx.answer.kind === "letter") ? (raw.toUpperCase() === rx.answer.ch) : (raw === rx.answer.ch);
+    rx.checked = true; rx.ok = ok; rx.count++;
+    if (ok) rx.correct++;
+    var kochNote = "";
+    if (koch && koch.on){
+      kochSync();
+      var kOrd = kochOrder();
+      koch.q++; if (ok) koch.right++;
+      var kch = rx.answer.ch, kst = koch.stats[kch] || (koch.stats[kch] = { c: 0, t: 0 });
+      kst.t++; if (ok) kst.c++;
+      if (koch.q >= 20 && koch.right / koch.q >= 0.9 && koch.learned < kOrd.length){
+        koch.learned++; koch.q = 0; koch.right = 0;
+        var newCh = kOrd[koch.learned - 1];
+        kochNote = " <span class=\"koch-up\">🎉 Koch 升级：解锁「" + escHtml(newCh) + "」</span>";
+        kochFeedback(true, "🎉 升级！解锁「" + newCh + "」 · 本题" + (ok ? "听对了" : "听错了，答案「" + rx.answer.ch + "」"), ok ? null : rx.answer);
+      } else {
+        kochFeedback(ok, ok ? "✓ 听对了：「" + rx.answer.ch + "」（" + rxDots(rx.answer.code) + "）"
+          : "✗ 听错了：正确答案「" + rx.answer.ch + "」（" + rxDots(rx.answer.code) + "），按空格或「再听一遍」重听", rx.answer);
+      }
+      kochCommit();
+      renderKoch();
+    }
+    rxInput.readOnly = true;
+    rxInput.classList.toggle("ok", ok);
+    rxInput.classList.toggle("bad", !ok);
+    state.seq = rx.answer.code; state.error = false;
+    render();                                       // 核对后在左侧图表点亮正确答案，顺便看标准点划
+    rxResult.className = "rx-result " + (ok ? "ok" : "bad");
+    rxResult.innerHTML = (ok ? "✓ 抄对了！" : "✗ 没听准，正确答案是") +
+      " <span class=\"ans\">" + escHtml(rx.answer.ch) + "</span> <span class=\"code\">" + rxDots(rx.answer.code) + "</span>" +
+      (ok ? " <span>马上进入下一题</span>" : " <span>空格可重听 · 马上进入下一题</span>") + kochNote;
+    rxUpdateStats();
+    // 输入一个字符即自动核对；核对完稍停一下自动进入下一题（不用再点「核对」或回车）
+    clearTimeout(rxAutoTimer);
+    rxAutoTimer = setTimeout(function(){
+      rxAutoTimer = 0;
+      if (txrx === "recv" && rx.checked && !manualOpen) rxNext();
+    }, ok ? 650 : 1300);
+  }
+  function syncTxrxUI(){
+    txrxBtns.forEach(function(b){
+      var on = b.getAttribute("data-txrx") === txrx;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.getElementById("board").classList.toggle("recv-mode", txrx === "recv");
+  }
+  function setTxrxMode(m, save){
+    m = (m === "recv") ? "recv" : "send";
+    if (m === txrx) return;
+    stopCardPlay();
+    clearTimeout(rxAutoTimer); rxAutoTimer = 0;
+    if (hold.active) cancelHold();
+    stopPaddles();
+    clearTimers();
+    state.seq = ""; state.error = false;
+    errEl.classList.remove("show");
+    txrx = m;
+    syncTxrxUI();
+    if (txrx === "recv"){
+      rxNew(true);
+      setTimeout(function(){ if (txrx === "recv") rxInput.focus(); }, 40);
+    } else {
+      rxInput.blur();
+      rxSetPlaying(false);
+      render();
+      renderTape();
+    }
+    if (koch && koch.on && txrx === "send") kochNewTarget();    // 切到发送：Koch 继续为发报训练
+    syncKochPrompt();
+    if (koch) renderKoch();
+    if (save){ try { localStorage.setItem("morse-txrx", txrx); } catch (e) {} }
+  }
+  txrxBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      setTxrxMode(b.getAttribute("data-txrx"), true);
+      b.blur();
+    });
+  });
+  rxPlayBtn.addEventListener("click", function(){ rxPlay(); rxInput.focus(); });
+  rxCheckBtn.addEventListener("click", function(){ rxCheck(); rxInput.focus(); });
+  rxNextBtn.addEventListener("click", function(){ rxNext(); });
+  rxInput.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); rxCheck(); return; }
+    if (e.key === " " || e.code === "Space"){ e.preventDefault(); if (!e.repeat) rxPlay(); }
+  });
+  // 输入一个字符立即核对（不必点「核对」或回车）；中文输入法组字期间不算
+  var rxComposing = false;
+  function rxAutoJudge(){
+    if (txrx !== "recv" || rx.checked || !rx.answer) return;
+    if (!rxInput.value.replace(/^\s+|\s+$/g, "")) return;
+    rxCheck();
+  }
+  rxInput.addEventListener("compositionstart", function(){ rxComposing = true; });
+  rxInput.addEventListener("compositionend", function(){ rxComposing = false; rxAutoJudge(); });
+  rxInput.addEventListener("input", function(){ if (!rxComposing) rxAutoJudge(); });
+
+  /* ================= 通联手册 / Q 码 / 缩写 / Koch 训练 ================= */
+  var manualOverlay = document.getElementById("manualOverlay");
+  var manualOpen = false;
+  var manualBtns = [].slice.call(document.querySelectorAll("[data-mtab]"));
+  var manualPanes = [].slice.call(document.querySelectorAll(".mpane"));
+  var codeSearch = document.getElementById("codeSearch");
+  var kochMsgEl = document.getElementById("kochMsg");
+  var kochTabBtn = document.getElementById("kochTabBtn");
+
+  // Koch 字符集跟着视图走：字母 = 26 字母 Koch 序；数字链 = 0–9；符号表 = 17 符号；全部一起 = 53 字符
+  var KOCH_ORDER_LETTERS = "KMRSUAPTLOWINJEFYVGQZHBCDX".split("");
+  var KOCH_ORDER_DIGITS = "0123456789".split("");
+  var KOCH_ORDER_SYMBOLS = SYMBOL_LIST.map(function(it){ return it.ch; });
+  var KOCH_ORDERS = {
+    letters: KOCH_ORDER_LETTERS,
+    digits: KOCH_ORDER_DIGITS,
+    symbols: KOCH_ORDER_SYMBOLS,
+    all: KOCH_ORDER_LETTERS.concat(KOCH_ORDER_DIGITS, KOCH_ORDER_SYMBOLS)
+  };
+  var KOCH_LABELS = { letters: "字母", digits: "数字", symbols: "符号", all: "全部" };
+  var KOCH_ITEM_MAP = {};
+  ALL_LIST.forEach(function(it){ KOCH_ITEM_MAP[it.ch] = it; });
+  function kochKey(){
+    var v = (view === "koch") ? lastChartView : view;
+    return KOCH_ORDERS[v] ? v : "all";
+  }
+  function kochOrder(){ return KOCH_ORDERS[kochKey()] || KOCH_ORDERS.letters; }
+  function kochItems(){
+    return kochOrder().map(function(ch){ return KOCH_ITEM_MAP[ch]; }).filter(Boolean);
+  }
+  var koch = { on: false, learned: 2, q: 0, right: 0, stats: {}, target: null, prog: {}, ctx: null };
+  (function loadKoch(){
+    try {
+      var r = JSON.parse(localStorage.getItem("morse-koch") || "null");
+      if (r && typeof r === "object"){
+        if (r.stats && typeof r.stats === "object") koch.stats = r.stats;
+        if (r.prog && typeof r.prog === "object"){ koch.prog = r.prog; }
+        else if (isFinite(r.learned)){
+          koch.prog = { letters: { learned: parseInt(r.learned, 10) || 2, q: parseInt(r.q, 10) || 0, right: parseInt(r.right, 10) || 0 } };
+        }
+      }
+    } catch (e) {}
+  })();
+  function kochProg(key){
+    var p = koch.prog[key];
+    if (!p || typeof p !== "object") p = koch.prog[key] = { learned: 2, q: 0, right: 0 };
+    var len = KOCH_ORDERS[key].length;
+    p.learned = Math.min(len, Math.max(2, parseInt(p.learned, 10) || 2));
+    p.q = Math.max(0, parseInt(p.q, 10) || 0);
+    p.right = Math.min(p.q, Math.max(0, parseInt(p.right, 10) || 0));
+    return p;
+  }
+  // 切入不同视图/上下文时把对应进度调出来；改完进度调用 kochCommit 写回并保存
+  function kochSync(){
+    var key = kochKey();
+    if (koch.ctx === key) return key;
+    var p = kochProg(key);
+    koch.ctx = key;
+    koch.learned = p.learned; koch.q = p.q; koch.right = p.right;
+    return key;
+  }
+  function kochCommit(){
+    if (koch.ctx){
+      var p = kochProg(koch.ctx);
+      p.learned = koch.learned; p.q = koch.q; p.right = koch.right;
+    }
+    try { localStorage.setItem("morse-koch", JSON.stringify({ prog: koch.prog, stats: koch.stats })); } catch (e) {}
+  }
+  function kochPool(){ kochSync(); return kochItems().slice(0, koch.learned); }
+
+
+  function setManualTab(name){
+    manualBtns.forEach(function(b){
+      var on = b.getAttribute("data-mtab") === name;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    manualPanes.forEach(function(p){ p.classList.toggle("on", p.getAttribute("data-mpane") === name); });
+  }
+  manualBtns.forEach(function(b){
+    b.addEventListener("click", function(){ setManualTab(b.getAttribute("data-mtab")); b.blur(); });
+  });
+
+  var manualClose = document.getElementById("manualClose");
+  var manualBtn = document.getElementById("manualBtn");
+
+  function setManual(open, tab){
+    if (open && hold.active) cancelHold();
+    if (open){ stopPaddles(); stopCardPlay(); if (txrx === "recv") rxSetPlaying(false); clearTimeout(rxAutoTimer); rxAutoTimer = 0; }
+    manualOpen = !!open;
+    manualOverlay.hidden = !open;
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open){
+      setAudioPanel(false); setTapePanel(false); setHidePanel(false);
+      if (tab) setManualTab(tab); else renderKoch();
+      if (manualClose) manualClose.focus();
+    }
+  }
+  manualBtn.addEventListener("click", function(){ setManual(true); manualBtn.blur(); });
+  manualClose.addEventListener("click", function(){ setManual(false); manualBtn.focus(); });
+  manualOverlay.addEventListener("pointerdown", function(e){ if (e.target === manualOverlay) setManual(false); });
+
+  // Q 码 / 缩写搜索过滤
+  if (codeSearch){
+    codeSearch.addEventListener("input", function(){
+      var q = codeSearch.value.replace(/^\s+|\s+$/g, "").toLowerCase();
+      var rows = document.querySelectorAll("#qcodeTable tr, #abbrTable tr");
+      var shown = 0;
+      [].forEach.call(rows, function(tr){
+        var hit = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+        tr.style.display = hit ? "" : "none";
+        if (hit) shown++;
+      });
+      var empty = document.getElementById("codeEmpty");
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+
+  // Koch 进度渲染（当前视图对应字符集）
+  function renderKoch(){
+    kochSync();
+    var key = kochKey(), order = kochOrder(), total = order.length;
+    var elL = document.getElementById("kochLearned"), elT = document.getElementById("kochTotals");
+    if (elL) elL.textContent = koch.learned;
+    if (elT) elT.textContent = total;
+    var bar = document.getElementById("kochBar");
+    if (bar) bar.style.width = (koch.learned / total * 100).toFixed(1) + "%";
+    var setEn = document.getElementById("kochSetEn");
+    if (setEn) setEn.textContent = "KOCH · " + KOCH_LABELS[key] + " " + total;
+    var now = document.getElementById("kochNow");
+    if (now) now.textContent = koch.on ? ("● Koch 进行中（" + (txrx === "recv" ? "听抄" : "发报") + " · " + KOCH_LABELS[key] + "）") : "○ 未开始";
+    var kvChar = document.getElementById("kvChar"), kvDesc = document.getElementById("kvDesc");
+    var showAns = !!(koch.on && txrx === "recv" && koch.msg && !koch.msg.ok && koch.msg.ch);
+    if (kvChar){
+      kvChar.textContent = !koch.on ? "·" : ((txrx === "send" && koch.target) ? koch.target.ch : (showAns ? koch.msg.ch : "♪"));
+      kvChar.classList.toggle("bad", showAns);
+    }
+    if (kvDesc) kvDesc.textContent = koch.on
+      ? (txrx === "send" ? "发报训练：把右侧提示的目标字符，用电键 / 双桨发出来。" : "听抄训练：听右上播放，把听到的字符写进输入框并回车核对。")
+      : ((txrx === "send" ? "发送模式 · 点开 Koch 即开始发报训练：" : "接收模式 · 点开 Koch 即开始听抄训练：") + "当前练「" + KOCH_LABELS[key] + "」" + total + " 个字符（跟着左侧视图走）。");
+    var cond = document.getElementById("kochCondition");
+    if (cond){
+      cond.textContent = (koch.learned >= total)
+        ? "已学完当前「" + KOCH_LABELS[key] + "」全部 " + total + " 个字符，可以自由听抄或重置再练。"
+        : "下一关：" + order[koch.learned] + " —— 本关答满 20 题且正确率 ≥ 90% 解锁";
+    }
+    var charsEl = document.getElementById("kochChars");
+    if (charsEl){
+      var html = "";
+      for (var i = 0; i < total; i++){
+        var ch = order[i], st = koch.stats[ch] || { c: 0, t: 0 };
+        var cls = "koch-ch";
+        if (i < koch.learned) cls += (i === koch.learned - 1) ? " on new" : " on";
+        var sub = "";
+        if (i < koch.learned && st.t > 0){
+          var rate = st.c / st.t;
+          sub = '<small class="' + (rate >= 0.8 ? "good" : "weak") + '">' + st.c + "/" + st.t + "</small>";
+        }
+        html += '<span class="' + cls + '" title="' + escHtml(ch) + " 对 " + st.c + " / 共 " + st.t + '">' + escHtml(ch) + sub + "</span>";
+      }
+      charsEl.innerHTML = html;
+    }
+    var pct = koch.q ? Math.round(koch.right / koch.q * 100) : 100;
+    var sess = document.getElementById("kochSession");
+    if (sess){
+      sess.textContent = "本关已答 " + koch.q + " 题 · 正确率 " + pct + "%" + (koch.on ? "（还差 " + Math.max(0, 20 - koch.q) + " 题满 20）" : "");
+    }
+    var lvl = document.getElementById("kochLevel");
+    if (lvl) lvl.textContent = "第 " + koch.learned + " 关 · 字符集：" + order.slice(0, koch.learned).join(" ");
+    var sb = document.getElementById("kochStartBtn");
+    if (sb){
+      sb.textContent = koch.on
+        ? (txrx === "recv" ? "听抄进行中" : "发报进行中")
+        : (txrx === "recv" ? "开始听抄训练" : "开始发报训练");
+      sb.title = koch.on ? "再点一次右上角「Koch 训练」可退出训练" : "";
+    }
+    if (koch.msg) kochSetMsg(koch.msg.text, koch.msg.ok ? "ok" : "bad");
+  }
+
+  function kochSetMsg(t, cls){
+    if (!kochMsgEl) return;
+    kochMsgEl.textContent = t || "";
+    kochMsgEl.className = "koch-msg" + (cls ? " " + cls : "");
+  }
+  // Koch 答题提示：对/错都在面板里显示，错了再给一声提示音
+  function kochFeedback(ok, text, item){
+    koch.msg = { ok: ok, text: text, ch: item ? item.ch : "" };
+    if (!ok && typeof buzz === "function") buzz();
+    kochSetMsg(text, ok ? "ok" : "bad");
+  }
+
+  function kochTargetPool(){
+    var pool = kochPool(), map = viewMap(), out = [], i;
+    for (i = 0; i < pool.length; i++) if (map[pool[i].code] !== undefined) out.push(pool[i]);
+    return out;
+  }
+  function setKochPrompt(txt, cls){
+    var h = document.getElementById("kochPromptHint");
+    if (!h) return;
+    h.textContent = txt || "";
+    h.className = "kp-hint" + (cls ? " " + cls : "");
+  }
+  function syncKochPrompt(){
+    var el = document.getElementById("kochPrompt");
+    if (!el) return;
+    var show = !!(koch && koch.on && txrx === "send");
+    el.hidden = !show;
+    if (!show) return;
+    var t = document.getElementById("kochTarget");
+    if (t) t.textContent = (koch.target && koch.target.ch) ? koch.target.ch : "?";
+  }
+  function kochNewTarget(){
+    var pool = kochTargetPool(), cand = [], i;
+    for (i = 0; i < pool.length; i++){
+      if (!koch.target || pool.length === 1 || pool[i].ch !== koch.target.ch) cand.push(pool[i]);
+    }
+    koch.target = cand.length ? cand[Math.floor(Math.random() * cand.length)] : (pool[0] || null);
+    if (koch.target) setKochPrompt("按电键 / 拨双桨发出这个字符", "");
+    else setKochPrompt("当前视图没有可发的已学字符，请切到「全部一起」", "bad");
+    syncKochPrompt();
+  }
+  // 发报训练判定：每成功发出一个字符（或发错一个）算一题
+  function kochTxResult(got){
+    if (!koch || !koch.on || txrx !== "send" || !koch.target) return;
+    kochSync();
+    var order = kochOrder();
+    var want = koch.target.ch, wantCode = koch.target.code, ok = (got === want);
+    koch.q++; if (ok) koch.right++;
+    var st = koch.stats[want] || (koch.stats[want] = { c: 0, t: 0 });
+    st.t++; if (ok) st.c++;
+    var note, cls = ok ? "ok" : "bad";
+    if (koch.q >= 20 && koch.right / koch.q >= 0.9 && koch.learned < order.length){
+      koch.learned++; koch.q = 0; koch.right = 0;
+      var newCh = order[koch.learned - 1];
+      kochNewTarget();
+      note = "🎉 升级！解锁「" + newCh + "」 · 接着发下一个";
+      cls = "ok";
+      kochFeedback(true, "🎉 升级！解锁「" + newCh + "」 · 本题" + (ok ? "发对了" : "发错了，目标「" + want + "」（" + rxDots(wantCode) + "），你发了「" + got + "」"), null);
+    } else {
+      kochNewTarget();
+      note = ok ? "✓ 发对了！继续下一个" : "✗ 目标是「" + want + "」，你发了「" + got + "」";
+      kochFeedback(ok, ok ? "✓ 发对了：「" + want + "」（" + rxDots(wantCode) + "）"
+        : "✗ 发错了：目标是「" + want + "」（" + rxDots(wantCode) + "），你发了「" + got + "」", null);
+    }
+    setKochPrompt(note, cls);
+    kochCommit();
+    renderKoch();
+  }
+
+
+  function startKoch(){
+    koch.on = true; koch.target = null; koch.msg = null;
+    kochSync(); kochCommit();
+    setManual(false);
+    if (txrx !== "recv"){
+      setTxrxMode("recv", true);
+    } else {
+      rxNew(true);
+    }
+    if (txrx === "recv" && rxInput) rxInput.focus();
+    kochSetMsg("Koch 听抄训练进行中（" + KOCH_LABELS[kochKey()] + "）：只从已学 " + koch.learned + " 个字符出题；答满 20 题且 ≥ 90% 解锁下一个。");
+    syncKochPrompt();
+    renderKoch();
+  }
+  function startKochSend(){
+    koch.on = true; koch.target = null; koch.msg = null;
+    kochSync(); kochCommit();
+    setManual(false);
+    if (!kochTargetPool().length) setView("all", true);     // 当前视图发不出已学字符 → 切全部一起
+    if (txrx !== "send") setTxrxMode("send", true);         // 内部会按当前视图取发报目标
+    else kochNewTarget();
+    syncKochPrompt();
+    if (pad && pad.focus){ try { pad.focus({ preventScroll: true }); } catch (e) { try { pad.focus(); } catch (e2) {} } }
+    kochSetMsg("Koch 发报训练（" + KOCH_LABELS[kochKey()] + "）：按提示的字符用直键 / 双桨发出来；发完一个自动换下一个。");
+    renderKoch();
+  }
+  function stopKoch(){
+    koch.on = false; koch.target = null; koch.msg = null;
+    kochCommit();
+    if (txrx === "recv") rxNew(true); else { render(); renderTape(); }
+    syncKochPrompt();
+    kochSetMsg("已退出 Koch，回到普通模式（进度保留）。");
+    renderKoch();
+  }
+
+  document.getElementById("kochStartBtn").addEventListener("click", function(){
+    if (txrx === "send") startKochSend(); else startKoch();
+    this.blur();
+  });
+  (function(){
+    var hb = document.getElementById("kochHelpBtn"), hp = document.getElementById("kochHelp"), hc = document.getElementById("kochHelpClose");
+    if (!hb || !hp) return;
+    function setHelp(open){
+      hp.hidden = !open;
+      if (open && hp.scrollTo) hp.scrollTop = 0;
+      hb.setAttribute("aria-expanded", open ? "true" : "false");
+      hb.textContent = open ? "收起帮助 ✕" : "? 玩法帮助";
+    }
+    hb.addEventListener("click", function(){ setHelp(hp.hidden); hb.blur(); });
+    if (hc) hc.addEventListener("click", function(){ setHelp(false); hb.focus(); hc.blur(); });
+    window.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && !hp.hidden){ setHelp(false); }
+    });
+  })();
+  if (kochTabBtn) kochTabBtn.addEventListener("click", function(){
+    if (view === "koch" && koch && koch.on){
+      stopKoch();                          // 再按一下 = 退出训练
+      setView(lastChartView, true);        // 回到进入 Koch 之前的图表视图
+    } else {
+      setView("koch", true);
+      syncViewUI();
+      if (koch && !koch.on){
+        if (txrx === "send") startKochSend(); else startKoch();
+      } else {
+        renderKoch();
+      }
+    }
+    kochTabBtn.blur();
+  });
+  document.getElementById("kochResetBtn").addEventListener("click", function(){
+    kochSync();
+    var key = kochKey();
+    koch.prog[key] = { learned: 2, q: 0, right: 0 };
+    kochOrder().forEach(function(ch){ delete koch.stats[ch]; });
+    koch.ctx = null; koch.msg = null; kochSync();
+    kochCommit();
+    if (koch.on){ if (txrx === "recv") rxNew(true); else kochNewTarget(); }
+    syncKochPrompt();
+    kochSetMsg("进度已重置：当前「" + KOCH_LABELS[key] + "」从第 2 关重新开始。");
+    renderKoch();
+    this.blur();
+  });
+
+
+  /* ================= 交互 ================= */
+  window.addEventListener("keydown", function(e){
+    var tg = e.target;
+    var inField = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT");
+    if (inField){
+      if (e.code === "Space" || e.key === " ") e.preventDefault();   // 输入数字/抄录中不让空格误触发
+      return;
+    }
+    if (manualOpen) return;                                          // 手册打开时屏蔽发报键
+    if (txrx === "recv"){
+      if (e.code === "Space" || e.key === " "){
+        e.preventDefault();
+        if (!e.repeat) rxPlay();
+      } else if (e.key === "Enter"){
+        e.preventDefault();
+        if (!e.repeat) rxCheck();
+      }
+      return;
+    }
+    if (keyMode === "paddle"){
+      var which = paddleKeyOf(e);
+      if (which){
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        if (!e.repeat) paddleDown(which);
+        return;
+      }
+      if (e.code === "Space" || e.key === " ") e.preventDefault();   // 双桨模式不让空格滚屏
+      return;
+    }
+    if (e.code === "Space" || e.key === " " || e.key === "Enter"){
+      e.preventDefault();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (!e.repeat) startHold();
+    }
+  });
+  window.addEventListener("keyup", function(e){
+    var tg2 = e.target;
+    if (tg2 && (tg2.tagName === "INPUT" || tg2.tagName === "TEXTAREA" || tg2.tagName === "SELECT")) return;
+    if (manualOpen) return;
+    if (txrx === "recv") return;
+    if (keyMode === "paddle"){
+      var which = paddleKeyOf(e);
+      if (which){ e.preventDefault(); paddleUp(which); }
+      return;
+    }
+    if (e.code === "Space" || e.key === " " || e.key === "Enter"){
+      e.preventDefault();
+      endHold();
+    }
+  });
+  window.addEventListener("blur", function(){ cancelHold(); stopPaddles(); });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){ cancelHold(); stopPaddles(); }
+  });
+
+  pad.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    startHold();
+  });
+  pad.addEventListener("pointerup", function(e){
+    e.preventDefault();
+    endHold();
+  });
+  pad.addEventListener("pointercancel", function(){ cancelHold(); });
+  pad.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  themeBtn.addEventListener("click", function(){
+    setTheme(theme === "day" ? "night" : "day", true);
+    themeBtn.blur();
+  });
+
+  // 速率：直接输入 + ± 步进（不设上下限，仅 ≥1 WPM）
+  wpmEl.addEventListener("input", function(){
+    if (wpmEl.value === "") return;
+    var v = parseInt(wpmEl.value, 10);
+    if (!isFinite(v)) return;
+    wpm = Math.max(1, v);
+    applySpeed();
+  });
+  wpmEl.addEventListener("blur", function(){ wpmEl.value = wpm; });
+  wpmEl.addEventListener("keydown", function(e){ if (e.key === "Enter") wpmEl.blur(); });
+  wpmMinus.addEventListener("click", function(){
+    wpm = Math.max(1, Math.round(wpm) - 1); applySpeed(); wpmEl.value = wpm; wpmMinus.blur();
+  });
+  wpmPlus.addEventListener("click", function(){
+    wpm = Math.round(wpm) + 1; applySpeed(); wpmEl.value = wpm; wpmPlus.blur();
+  });
+
+  undoBtn.addEventListener("click", function(){
+    if (deleteLastChar()) blip(audioCfg.pitch * 0.6, 0.07, 0.034, "sine");
+    undoBtn.blur();
+  });
+
+  copyBtn.addEventListener("click", function(){
+    var text = state.text.replace(/\s+$/, "").replace(/ /g, ".");
+    var old = copyBtn.textContent;
+    var done = function(){
+      copyBtn.textContent = "已复制";
+      setTimeout(function(){ copyBtn.textContent = old; }, 1100);
+    };
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+    copyBtn.blur();
+  });
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  clearBtn.addEventListener("click", function(){
+    clearTimers();
+    cancelHold();
+    stopPaddles();
+    stopCardPlay();
+    state.seq = "";
+    state.text = "";
+    state.error = false;
+    tapeMarks = [];
+    fixedLines = [];
+    candLine = null;
+    errEl.classList.remove("show");
+    render();
+    renderTape();
+    renderOut();
+    clearBtn.blur();
+  });
+
+  /* ================= 启动 ================= */
+  (function initTheme(){
+    var forced = null, saved = null;
+    try {
+      var p = new URLSearchParams(location.search).get("theme");
+      if (p === "day" || p === "night") forced = p;
+    } catch (e) {}
+    try { saved = localStorage.getItem("morse-theme"); } catch (e) {}
+    setTheme(forced || saved || "night", false);
+  })();
+
+  applySpeed();
+  syncAudioUI();
+  syncTapeUI();
+  syncHideUI();
+  renderKoch();
+  syncKochPrompt();
+  syncModeUI();
+  syncViewUI();
+  syncTxrxUI();
+  render();
+  renderTape();
+  renderOut();
+  layoutAllCards();
+  if (txrx === "recv"){
+    rxNew(true);
+    setTimeout(function(){ if (txrx === "recv") rxInput.focus(); }, 40);
+  }
+  tapeFrame();
+  // 记录带滚动：每 30ms 推进；页面隐藏或记录带被隐藏时不跑（带上没内容时也不写样式）
+  setInterval(function(){
+    if (document.hidden) return;
+    if (typeof hideCfg !== "undefined" && hideCfg && hideCfg.tape) return;
+    tapeFrame();
+  }, 30);
+})();
+</script>
+</body>
+</html>
