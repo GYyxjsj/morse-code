@@ -271,7 +271,7 @@
     position:absolute; left:0; right:0; height:86px; overflow:hidden;
     background-image:linear-gradient(var(--tape-lane),var(--tape-lane)), linear-gradient(var(--tape-lane),var(--tape-lane));
     background-size:100% var(--mh,26px), 100% var(--mh,26px);
-    background-position:0 var(--dot-top,6px), 0 var(--dash-top,38px); background-repeat:no-repeat;
+    background-position:0 var(--dot-top,14px), 0 var(--dash-top,46px); background-repeat:no-repeat;
   }
   .trow .tclip{position:absolute; inset:0; overflow:hidden}
   .trow.old .tclip{right:var(--reserve,64px)}       /* 旧行不带“将来区”，保证过行衔接不重影 */
@@ -290,10 +290,10 @@
   .tl .seg.g{background:var(--green); box-shadow:var(--dash-glow)}
   .tl .seg.pad.short{background:var(--pad-short); box-shadow:0 0 10px rgba(255,217,74,.6), inset 0 0 0 1px rgba(255,255,255,.28)}
   .tl .seg.pad.long{background:var(--pad-long); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-  .tape .tl.dot{top:var(--dot-top,6px); border-radius:calc(var(--mh,26px) * .27)}
-  .tape .tl.dash{top:var(--dash-top,38px); border-radius:calc(var(--mh,26px) * .2)}
-  .tape .tl.live{top:var(--dot-top,6px); border-radius:calc(var(--mh,26px) * .27)}
-  .tape .tl.live.armed{top:var(--dash-top,38px); border-radius:calc(var(--mh,26px) * .2)}
+  .tape .tl.dot{top:var(--dot-top,14px); border-radius:calc(var(--mh,26px) * .27)}
+  .tape .tl.dash{top:var(--dash-top,46px); border-radius:calc(var(--mh,26px) * .2)}
+  .tape .tl.live{top:var(--dot-top,14px); border-radius:calc(var(--mh,26px) * .27)}
+  .tape .tl.live.armed{top:var(--dash-top,46px); border-radius:calc(var(--mh,26px) * .2)}
   .next-line{
     position:absolute; top:var(--line-top,6px); height:var(--line-h,72px); width:1px; margin-left:0; border-radius:0;
     background:var(--red); opacity:.92;
@@ -1979,15 +1979,16 @@
   // 行内几何：随「粗细」等比缩放（点划条高、上下轨位置、红线高度、蓝线边距）
   function rowGeometry(rowH){
     var mh = Math.max(4, Math.round(rowH * 0.30));
-    var gapTop = Math.max(2, Math.round(rowH * 0.07));
     var gapMid = Math.max(2, Math.round(rowH * 0.07));
-    var dotTop = gapTop;
-    var dashTop = gapTop + mh + gapMid;
-    if (dashTop + mh > rowH - 1){                 // 很细时两条轨合成紧凑排布
+    if (mh * 2 + gapMid > rowH - 2){               // 很细时两条轨压缩排布，别溢出
       mh = Math.max(3, Math.floor((rowH - 3) / 2));
-      dotTop = 1;
-      dashTop = Math.max(dotTop + mh + 1, rowH - mh - 1);
+      gapMid = Math.max(1, rowH - mh * 2 - 2);
     }
+    // 点轨 + 间隔 + 划轨 作为整体在行内上下居中（原先贴顶，底部空出一截，浅色轨带看着偏上）
+    var total = mh * 2 + gapMid;
+    var dotTop = Math.max(1, Math.floor((rowH - total) / 2));
+    var dashTop = dotTop + mh + gapMid;
+    if (dashTop + mh > rowH) dashTop = Math.max(dotTop + mh, rowH - mh);
     var lineTop = Math.max(2, Math.round(rowH * 0.07));
     var lineH = Math.max(6, rowH - lineTop * 2);
     return {
