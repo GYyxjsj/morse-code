@@ -1786,8 +1786,9 @@
   /* 记录带：
      - width = 一行记录总长度（字母数，1 字母 ≈ 10 个 CW 单元；≥1 不设上限）
      - thick = 粗细（每行高度 px；≥8 不设上限）——行内点划条/轨高/红线全部按它等比
-     - rows  = 行数（≥1 不设上限）；每行高度 = thick；1 行时双轨（上点下划），≥2 行每行默认单轨
-       （从下往上：当前行在最底，旧记录往上换行）；带总高 = rows × thick，超过可视区在带内滚动 */
+     - rows  = 行数（≥1 不设上限）；1 行时双轨（上点下划），行高 = thick；
+       ≥2 行每行单轨，行高收到「一条轨 + 上下小留白」≈ thick × 0.47（不再按双轨整高算，避免多行过高）
+       （从下往上：当前行在最底，旧记录往上换行）；带总高 = 行高 × rows + 行距，超过可视区在带内滚动 */
   var PAD_MIN = 7;                              // 黄色 / 淡黄补段最小可见宽度 px
   var MARK_FACTOR = 0.9;                        // 条宽系数（相对走带速度）
   var MIN_THICK = 8;
@@ -1999,12 +2000,30 @@
     };
   }
 
-  function buildRows(){
-    var R = effectiveRows(), r, row, clip, tr;
+  // 带布局：单行 = 双轨行高 thick；多行 = 每行单轨，行高 = 轨高 + 上下小留白（约 thick×0.47），点划粗细不变
+  function tapeStack(){
+    var R = effectiveRows();
     var th = Math.max(MIN_THICK, Math.round(tapeCfg.thick) || TAPE_DEFAULT.thick);
-    var rowGap = R > 1 ? Math.max(4, Math.min(10, Math.round(th * 0.1))) : 0;   // 多行之间留一点间隔
-    var H = th * R + rowGap * (R - 1);
-    var geo = rowGeometry(th);
+    var single = rowGeometry(th);
+    var rowH = th;
+    if (R > 1){
+      var pad = Math.max(4, Math.round(single.mh * 0.25));
+      rowH = Math.min(th, Math.max(single.mh + 2, single.mh + pad * 2));
+    }
+    var rowGap = R > 1 ? Math.max(4, Math.min(10, Math.round(rowH * 0.1))) : 0;   // 多行之间留一点间隔
+    var H = rowH * R + rowGap * (R - 1);
+    return { R: R, th: th, mh: single.mh, single: single, rowH: rowH, rowGap: rowGap, H: H };
+  }
+
+  function buildRows(){
+    var L = tapeStack(), R = L.R, r, row, clip, tr;
+    var rowH = L.rowH, rowGap = L.rowGap, H = L.H;
+    var geo = L.single;
+    if (R > 1){                                    // 多行单轨：点划粗细沿用单行的 mh，只把行高压矮
+      geo = rowGeometry(rowH);
+      geo.mh = L.mh;
+      geo.oneTop = Math.round((rowH - L.mh) / 2);
+    }
     tapeRows.innerHTML = "";
     tracks = [];
     tape.style.height = H + "px";
@@ -2020,8 +2039,8 @@
     for (r = 0; r < R; r++){
       row = document.createElement("div");
       row.className = "trow" + (r === 0 ? "" : " old");
-      row.style.height = th + "px";
-      row.style.top = (H - th - r * (th + rowGap)) + "px";
+      row.style.height = rowH + "px";
+      row.style.top = (H - rowH - r * (rowH + rowGap)) + "px";
       clip = document.createElement("div");
       clip.className = "tclip";
       tr = document.createElement("div");
@@ -2432,12 +2451,13 @@
 
   /* ================= 记录带设置（一行字数 / 粗细 px / 行数，均不设上限） ================= */
   function syncTapeUI(){
-    var R = effectiveRows(), th = Math.max(MIN_THICK, tapeCfg.thick);
+    var L = tapeStack();
     var ae = document.activeElement;
     if (ae !== tapeWidthNum) tapeWidthNum.value = tapeCfg.width;
     if (ae !== tapeThickNum) tapeThickNum.value = tapeCfg.thick;
     if (ae !== tapeRowsNum) tapeRowsNum.value = tapeCfg.rows;
-    tapeNote.textContent = "一行 " + tapeCfg.width + " 字 · 粗细 " + th + "px · " + R + " 行 · 共 " + (th * R) + "px";
+    tapeNote.textContent = "一行 " + tapeCfg.width + " 字 · 粗细 " + L.th + "px · " + L.R + " 行 · 共 " + L.H + "px" +
+      (L.R > 1 ? "（每行 " + L.rowH + "px）" : "");
   }
   function applyTapeCfg(){
     saveTapeCfg();
